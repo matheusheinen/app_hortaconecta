@@ -1,12 +1,16 @@
 import { supabase } from '@/servicos/supabase';
 import { carregarMinhasInscricoes } from '@/funcionalidades/voluntariado/api';
-import { listarMetas } from '@/funcionalidades/metas/api';
-import { listarDiario } from '@/funcionalidades/diario/api';
+import { listarMetasEmDestaque } from '@/funcionalidades/metas/api';
+import { ultimasPublicacoes } from '@/funcionalidades/diario/api';
+import { hojeIso } from '@/compartilhado/utils/datas';
 import type { AtividadeComVagas } from '@/funcionalidades/voluntariado/tipos';
 import type { StatusValidacao } from '@/funcionalidades/metas/tipos';
 import { montarResumoInicio, type ResumoInicio } from './regras';
 
-/** Mantém a autorização das consultas existentes. Uma falha nunca vira contagem zero. */
+/**
+ * Mantém a autorização das consultas existentes. Uma falha nunca vira contagem zero.
+ * Metas e Diário vêm limitados (RNF0005): o resumo mostra só a meta e a publicação em destaque.
+ */
 export async function carregarResumoInicio(): Promise<ResumoInicio> {
   const agora = new Date();
   const [perfilCompleto, inscricoes, contribuicoes, atividades, metas, diario] = await Promise.all([
@@ -14,8 +18,8 @@ export async function carregarResumoInicio(): Promise<ResumoInicio> {
     carregarMinhasInscricoes(),
     carregarMinhasContribuicoes(),
     carregarProximasAtividades(agora),
-    listarMetas(),
-    listarDiario(),
+    listarMetasEmDestaque(hojeIso(agora)),
+    ultimasPublicacoes(),
   ]);
   return montarResumoInicio(
     { perfilCompleto, inscricoes, contribuicoes, atividades, metas, diario },

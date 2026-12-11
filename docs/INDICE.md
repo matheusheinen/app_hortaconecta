@@ -7,15 +7,20 @@ de cada etapa. Os relatórios são **registros datados**: cada um abre com um bl
 "Situação em 05/10/2026" que diz o que mudou depois de escrito. Quando um
 relatório divergir do DOCUMENTACAO.md, vale o DOCUMENTACAO.md.
 
-## Estado atual (07/11/2026)
+## Estado atual (09/12/2026)
 
 - **MVP:** voluntariado, contribuições por metas (dinheiro e materiais) e Diário.
   Oficinas e certificados estão implementados, mas ocultos no app ([escopo](mvp/ESCOPO_MVP.md)).
-- **Código:** branch `main`, com os PRs #16 a #21 aguardando revisão; 269 testes na `main`
-  e 314 com os PRs. Situação de cada item no [backlog](../DOCUMENTACAO.md#backlog-e-situação-atual).
-- **Supabase:** ordem e situação de cada reconciliação no
-  [README da reconciliação](../supabase/reconciliacao/README.md). Pendentes: as duas do B23 e a do B26
-  (esta junto com o merge do PR #20).
+- **Código:** branch `main`, com os PRs #16 a #25 integrados, mais as lacunas fechadas em 10/12/2026; 371 testes. Situação de cada item no
+  [backlog](../DOCUMENTACAO.md#backlog-e-situação-atual) e o que falta em
+  [pendências conhecidas](../DOCUMENTACAO.md#pendências-conhecidas).
+- **Supabase:** reconciliações aplicadas (conferidas em 07/11/2026; autoria do Diário
+  em 09/11/2026); as quatro criadas em 09/12/2026 (auditoria das contribuições, exclusão de dados,
+  limpeza de convidados e policies das áreas) foram aplicadas em 10/12/2026. As duas de 10/12/2026
+  (campos de auditoria; Diário com atividade e textos para convidado) também foram aplicadas. Ordem e
+  detalhes no [README da reconciliação](../supabase/reconciliacao/README.md).
+- **Distribuição:** sem Google Play; APK pela conta de distribuição limitada
+  ([EXECUTAR_APP.md](EXECUTAR_APP.md#apk-para-distribuição-perfil-preview)).
 
 ## Executar o app
 
@@ -27,8 +32,9 @@ relatório divergir do DOCUMENTACAO.md, vale o DOCUMENTACAO.md.
 | --- | --- | --- |
 | [Escopo do MVP (decisão de 05/10/2026)](mvp/ESCOPO_MVP.md) | Todos | Todos |
 | [Voluntariado](mvp/VOLUNTARIADO.md) | RF0001–RF0005, RF0007–RF0009 | B01–B14, B16–B18, B31, B32, B34 |
-| [Contribuições: metas em dinheiro e de materiais](mvp/CONTRIBUICOES.md) | RF0010–RF0012, RF0015, RNF0004 | B19–B24, B28, B30, B33 |
+| [Contribuições: metas em dinheiro e de materiais](mvp/CONTRIBUICOES.md) | RF0010–RF0012, RF0015, RNF0004 | B19–B24, B30, B33 |
 | [Diário de Transparência](mvp/DIARIO.md) | RF0013, RNF0003, RNF0005 | B25–B27 |
+| Nome e logotipo da instituição ([DOCUMENTACAO.md](../DOCUMENTACAO.md#configuração)) | RF0015, RNF0008 | B28 |
 | [Correções do MVP](mvp/CORRECOES_MVP.md) | RNF0007, RNF0010, RNF0011 | — |
 | [Foto do perfil (21/10/2026)](mvp/FOTO_PERFIL.md) | RF0002 | B31 |
 | [Notificações: no app e push (01/11/2026)](mvp/NOTIFICACOES.md) | RF0014 | B29 |

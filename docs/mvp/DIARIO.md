@@ -1,5 +1,19 @@
 # Prioridade 3 — Diário de Transparência
 
+> **Situação em 09/12/2026.** B25, B26 e B27 concluídos e integrados à `main`. Os itens marcados
+> como lacuna ou pendentes no bloco de 05/10 abaixo foram resolvidos:
+> - **Exclusão:** `20261005170000_diario_excluir.sql` aplicada no remoto.
+> - **Compressão (B27):** `diario/imagemDiario.ts` reduz o maior lado a 1600 px e salva em JPEG
+>   com `expo-image-manipulator` antes do envio.
+> - **Imagens de menores (B26):** `20261108120000_diario_menores.sql` aplicada; a gestão informa se a
+>   imagem mostra crianças ou adolescentes e, nesse caso, declara a autorização dos responsáveis.
+> - **Feed paginado:** `20261108130000_diario_paginacao.sql` aplicada; 20 publicações por página.
+> - **Autoria:** `20261109131130_diario_autores_publicacao.sql` aplicada em 09/11/2026; cada
+>   publicação mostra o nome e a foto do autor.
+> - **Link da imagem:** a URL assinada passou de 60 s para 10 minutos, e a imagem pede um link novo
+>   uma vez sozinha se o anterior vencer com a tela aberta.
+> - **Pendente:** homologação com Storage real em Android.
+
 > **Situação em 05/10/2026.** Fluxo **dentro do MVP** ([ESCOPO_MVP.md](ESCOPO_MVP.md)).
 > - **Requisitos e backlog ([DOCUMENTACAO.md](../../DOCUMENTACAO.md)):** RF0013, RNF0003 (imagens de menores), RNF0005 (consumo de dados); B25, B26, B27.
 > - **Banco:** colunas, RPCs com revisão (`diario_salvar_revisao`/`diario_status_revisao`) e o
@@ -55,8 +69,15 @@ preservados para evitar refatoração geral.
 A nova implementação não usa url_imagem legada para carregar URLs arbitrárias.
 Essa coluna e seus valores permanecem intactos. Texto legado aparece usando
 descricao_curta quando texto ainda é nulo. Nenhum dado legado foi convertido.
-A FK atividade_id é preservada, mas vinculação de atividade não foi adicionada
-ao formulário nesta etapa.
+A FK atividade_id é preservada. Desde 10/12/2026 (reconciliação
+`20261210130000_diario_atividade_textos.sql`, RF0013), o formulário tem o campo opcional
+"Atividade relacionada", que lista as atividades não arquivadas, e o detalhe mostra o título
+da atividade vinculada. A gravação passa pela RPC `diario_salvar_revisao` de 9 parâmetros
+(`p_atividade`), que reaproveita a de 8 e só soma revisão quando o vínculo muda.
+
+O convidado tem uma aba Diário só com os textos (UC02): a RPC `diario_listar_textos` devolve
+título, texto, data e atividade das publicações PUBLICADAS, com o mesmo cursor do feed. Imagens,
+autores e a marcação de menores continuam fechados a ele, no banco e no Storage.
 
 ## Estrutura e navegação
 

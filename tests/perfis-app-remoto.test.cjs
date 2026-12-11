@@ -242,6 +242,7 @@ function telasOng(contexto) {
     ],
     {
       ...dependenciasTelas(react),
+      '../componentes/AtalhoPedidosExclusao': { AtalhoPedidosExclusao: () => null },
       '../ContextoPerfilOng': carregar('src/funcionalidades/perfil/ContextoPerfilOng.tsx', {
         react,
       }),

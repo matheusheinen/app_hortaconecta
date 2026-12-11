@@ -6,6 +6,7 @@ import {
   type ParametrosPilhaAtividades,
 } from '@/funcionalidades/voluntariado/PilhaAtividades';
 import { PilhaMetas, type ParametrosMetas } from '@/funcionalidades/metas/PilhaMetas';
+import { TelaDiarioConvidado } from '@/funcionalidades/diario/telas/TelaDiarioConvidado';
 import { opcoesAbasPrincipais } from './AbasPrincipais';
 import { useSessaoAtual } from '@/funcionalidades/autenticacao/ContextoSessao';
 import {
@@ -18,14 +19,16 @@ type ParametrosAbasConvidado = {
   inicio: undefined;
   atividades: NavigatorScreenParams<ParametrosPilhaAtividades> | undefined;
   metas: NavigatorScreenParams<ParametrosMetas> | undefined;
+  diario: undefined;
   perfil: undefined;
 };
 
 const Abas = createBottomTabNavigator<ParametrosAbasConvidado>();
 
 /**
- * Convidado só lê. Sem Diário, Certificados, Oficinas e check-in; o banco também
- * bloqueia a escrita (claim is_anonymous), então a tela só evita botões inúteis.
+ * Convidado só lê. Sem Certificados, Oficinas e check-in, e o Diário só com os textos
+ * (as imagens podem mostrar crianças); o banco também bloqueia a escrita (claim
+ * is_anonymous), então a tela só evita botões inúteis.
  * "Criar conta ou entrar" encerra a sessão anônima e volta ao login.
  */
 export function AbasConvidado() {
@@ -39,6 +42,7 @@ export function AbasConvidado() {
             criarConta={sair}
             atividades={() => navigation.navigate('atividades', { screen: 'lista' })}
             metas={() => navigation.navigate('metas', { screen: 'lista' })}
+            diario={() => navigation.navigate('diario')}
           />
         )}
       </Abas.Screen>
@@ -52,6 +56,11 @@ export function AbasConvidado() {
       </Abas.Screen>
       <Abas.Screen name="metas" options={{ tabBarLabel: 'Contribuir' }}>
         {({ navigation }) => <PilhaMetas inicio={() => navigation.navigate('inicio')} />}
+      </Abas.Screen>
+      <Abas.Screen name="diario" options={{ tabBarLabel: 'Diário' }}>
+        {({ navigation }) => (
+          <TelaDiarioConvidado criarConta={sair} voltar={() => navigation.navigate('inicio')} />
+        )}
       </Abas.Screen>
       <Abas.Screen name="perfil" options={{ tabBarLabel: 'Perfil' }}>
         {() => <TelaPerfilConvidado criarConta={sair} sair={sair} />}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { AtalhoPedidosExclusao } from '../componentes/AtalhoPedidosExclusao';
 import { CartaoSecao, HubPerfil, StatusPerfil } from '../componentes/PerfilSecoes';
 import { useContextoPerfilOng } from '../ContextoPerfilOng';
 import { SECOES_PERFIL_ONG, secaoOngCompleta, type SecaoPerfilOng } from '../apiOng';
@@ -15,10 +16,12 @@ export function TelaHubPerfilOng({
   nome,
   sair,
   abrir,
+  abrirExclusoes,
 }: {
   nome: string;
   sair: () => void;
   abrir: (secao: SecaoPerfilOng) => void;
+  abrirExclusoes: () => void;
 }) {
   const { dados, erro, carregando, carregar } = useContextoPerfilOng();
   const completas = dados
@@ -32,6 +35,7 @@ export function TelaHubPerfilOng({
       erro={erro}
       carregando={carregando && !dados}
       carregar={carregar}
+      antesModoGestor={<AtalhoPedidosExclusao abrir={abrirExclusoes} />}
     >
       {dados ? (
         <>

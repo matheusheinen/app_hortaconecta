@@ -16,14 +16,17 @@ export type Database = {
     Tables: {
       atividade_habilidades: {
         Row: {
+          criado_em: string;
           atividade_id: number
           habilidade_id: number
         }
         Insert: {
+          criado_em?: string;
           atividade_id: number
           habilidade_id: number
         }
         Update: {
+          criado_em?: string;
           atividade_id?: number
           habilidade_id?: number
         }
@@ -153,6 +156,7 @@ export type Database = {
       }
       configuracao_instituicao: {
         Row: {
+          criado_em: string;
           atualizado_em: string
           chamada: string | null
           chave_pix: string | null
@@ -173,6 +177,7 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          criado_em?: string;
           atualizado_em?: string
           chamada?: string | null
           chave_pix?: string | null
@@ -193,6 +198,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          criado_em?: string;
           atualizado_em?: string
           chamada?: string | null
           chave_pix?: string | null
@@ -216,6 +222,8 @@ export type Database = {
       }
       contribuicoes: {
         Row: {
+          criado_em: string;
+          atualizado_em: string;
           data_envio: string
           id: number
           meta_id: number
@@ -228,6 +236,8 @@ export type Database = {
           validado_por: string | null
         }
         Insert: {
+          criado_em?: string;
+          atualizado_em?: string;
           data_envio?: string
           id?: never
           meta_id: number
@@ -240,6 +250,8 @@ export type Database = {
           validado_por?: string | null
         }
         Update: {
+          criado_em?: string;
+          atualizado_em?: string;
           data_envio?: string
           id?: never
           meta_id?: number
@@ -277,6 +289,7 @@ export type Database = {
       }
       diario_transparencia: {
         Row: {
+          criado_em: string;
           atividade_id: number | null
           atualizado_em: string
           autor_id: string
@@ -293,6 +306,7 @@ export type Database = {
           url_imagem: string | null
         }
         Insert: {
+          criado_em?: string;
           atividade_id?: number | null
           atualizado_em?: string
           autor_id: string
@@ -309,6 +323,7 @@ export type Database = {
           url_imagem?: string | null
         }
         Update: {
+          criado_em?: string;
           atividade_id?: number | null
           atualizado_em?: string
           autor_id?: string
@@ -361,6 +376,8 @@ export type Database = {
       }
       inscricoes_atividades: {
         Row: {
+          criado_em: string;
+          atualizado_em: string;
           atividade_id: number
           carga_horaria_registrada: number | null
           checkin_em: string | null
@@ -374,6 +391,8 @@ export type Database = {
           usuario_id: string
         }
         Insert: {
+          criado_em?: string;
+          atualizado_em?: string;
           atividade_id: number
           carga_horaria_registrada?: number | null
           checkin_em?: string | null
@@ -387,6 +406,8 @@ export type Database = {
           usuario_id: string
         }
         Update: {
+          criado_em?: string;
+          atualizado_em?: string;
           atividade_id?: number
           carga_horaria_registrada?: number | null
           checkin_em?: string | null
@@ -470,6 +491,7 @@ export type Database = {
       }
       ongs: {
         Row: {
+          criado_em: string;
           atualizado_em: string
           chave_pix: string | null
           cnpj: string | null
@@ -481,6 +503,7 @@ export type Database = {
           whatsapp: string | null
         }
         Insert: {
+          criado_em?: string;
           atualizado_em?: string
           chave_pix?: string | null
           cnpj?: string | null
@@ -492,6 +515,7 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          criado_em?: string;
           atualizado_em?: string
           chave_pix?: string | null
           cnpj?: string | null
@@ -589,14 +613,17 @@ export type Database = {
       }
       usuario_habilidades: {
         Row: {
+          criado_em: string;
           habilidade_id: number
           usuario_id: string
         }
         Insert: {
+          criado_em?: string;
           habilidade_id: number
           usuario_id: string
         }
         Update: {
+          criado_em?: string;
           habilidade_id?: number
           usuario_id?: string
         }
@@ -622,6 +649,7 @@ export type Database = {
           atualizado_em: string
           criado_em: string
           descricao: string | null
+          exclusao_concluida_em: string | null
           exclusao_solicitada_em: string | null
           foto_perfil: string | null
           id: string
@@ -634,6 +662,7 @@ export type Database = {
           atualizado_em?: string
           criado_em?: string
           descricao?: string | null
+          exclusao_concluida_em?: string | null
           exclusao_solicitada_em?: string | null
           foto_perfil?: string | null
           id: string
@@ -646,6 +675,7 @@ export type Database = {
           atualizado_em?: string
           criado_em?: string
           descricao?: string | null
+          exclusao_concluida_em?: string | null
           exclusao_solicitada_em?: string | null
           foto_perfil?: string | null
           id?: string
@@ -658,6 +688,7 @@ export type Database = {
       }
       voluntarios: {
         Row: {
+          criado_em: string;
           atualizado_em: string
           bairro: string | null
           cep: string | null
@@ -673,6 +704,7 @@ export type Database = {
           usuario_id: string
         }
         Insert: {
+          criado_em?: string;
           atualizado_em?: string
           bairro?: string | null
           cep?: string | null
@@ -688,6 +720,7 @@ export type Database = {
           usuario_id: string
         }
         Update: {
+          criado_em?: string;
           atualizado_em?: string
           bairro?: string | null
           cep?: string | null
@@ -724,6 +757,10 @@ export type Database = {
       diario_detalhe: { Args: { p_id: number }; Returns: Json }
       diario_autor_foto_visivel: { Args: { p_caminho: string }; Returns: boolean }
       diario_autores: { Args: { p_autores: string[] }; Returns: Json }
+      diario_listar_textos: {
+        Args: { p_antes_data?: string; p_antes_id?: number; p_limite?: number }
+        Returns: Json
+      }
       diario_gestao: { Args: never; Returns: boolean }
       diario_imagem_livre: { Args: { p_caminho: string }; Returns: boolean }
       diario_imagem_visivel: { Args: { p_caminho: string }; Returns: boolean }
@@ -740,6 +777,7 @@ export type Database = {
       }
       diario_salvar_revisao: {
         Args: {
+          p_atividade?: number
           p_autorizacao_responsaveis: boolean
           p_id: number
           p_imagem: string
@@ -761,6 +799,7 @@ export type Database = {
       }
       e_convidado: { Args: never; Returns: boolean }
       e_ong: { Args: { uid?: string }; Returns: boolean }
+      gestao_anonimizar_usuario: { Args: { p_usuario: string }; Returns: string }
       gestao_salvar_perfil: { Args: { p_dados: Json }; Returns: boolean }
       oficinas_cancelar: {
         Args: { p_id: number; p_revisao: number }
@@ -794,6 +833,7 @@ export type Database = {
       perfil_completo: { Args: { uid?: string }; Returns: boolean }
       perfil_foto_caminho: { Args: never; Returns: string }
       perfil_foto_livre: { Args: { p_caminho: string }; Returns: boolean }
+      perfil_foto_removida: { Args: { p_caminho: string }; Returns: boolean }
       perfil_foto_propria: { Args: { p_caminho: string }; Returns: boolean }
       perfil_foto_salvar: {
         Args: { p_anterior: string; p_caminho: string; p_usuario_id: string }

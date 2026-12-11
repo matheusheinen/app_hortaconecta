@@ -118,6 +118,7 @@ test('Metas: escritas enviam o contrato esperado pela RLS', async () => {
   };
   const metas = carregar('src/funcionalidades/metas/api.ts', {
     '@/servicos/supabase': { supabase },
+    '@/compartilhado/paginacao': carregar('src/compartilhado/paginacao.ts'),
     './comprovante': carregar('src/funcionalidades/metas/comprovante.ts'),
   });
   await metas.declararContribuicao(7, 'v', 25.5);
@@ -243,29 +244,162 @@ test('Conferência: aprovar aceita nota opcional; recusar exige motivo', () => {
   assert.throws(() => regras.validarConferencia(true, 'x'.repeat(501)), /500 caracteres/);
 });
 
-test('Minhas contribuições: conta e filtra por situação da conferência', () => {
-  const lista = [
-    { id: 1, status_validacao: 'PENDENTE' },
-    { id: 2, status_validacao: 'APROVADA' },
-    { id: 3, status_validacao: 'APROVADA' },
-    { id: 4, status_validacao: 'RECUSADA' },
-  ];
-  assert.deepEqual(regras.contarPorSituacao(lista), {
-    TODAS: 4,
-    PENDENTE: 1,
-    APROVADA: 2,
-    RECUSADA: 1,
+test('Listas paginadas (RNF0005): filtro de cada aba vai ao servidor, 21 linhas por vez', async () => {
+  const consultas = [];
+  const respostaLista = {
+    data: Array.from({ length: 21 }, (_, i) => ({
+      id: i + 1,
+      status_validacao: 'PENDENTE',
+      quantidade_oferecida: '5',
+    })),
+    error: null,
+  };
+  function consulta(tabela, colunas, opcoes) {
+    const q = { tabela, colunas, opcoes, passos: [] };
+    consultas.push(q);
+    const passo =
+      nome =>
+      (...a) => {
+        q.passos.push([nome, ...a]);
+        return construtor;
+      };
+    const construtor = {
+      eq: passo('eq'),
+      neq: passo('neq'),
+      order: passo('order'),
+      range: (...a) => {
+        q.passos.push(['range', ...a]);
+        return Promise.resolve(respostaLista);
+      },
+      then: (ok, falha) => Promise.resolve({ count: 3, error: null }).then(ok, falha),
+    };
+    return construtor;
+  }
+  const supabase = {
+    from: tabela => ({ select: (colunas, opcoes) => consulta(tabela, colunas, opcoes) }),
+  };
+  const metas = carregar('src/funcionalidades/metas/api.ts', {
+    '@/servicos/supabase': { supabase },
+    '@/compartilhado/paginacao': carregar('src/compartilhado/paginacao.ts'),
+    './comprovante': carregar('src/funcionalidades/metas/comprovante.ts'),
   });
-  assert.deepEqual(regras.contarPorSituacao([]), {
-    TODAS: 0,
-    PENDENTE: 0,
-    APROVADA: 0,
-    RECUSADA: 0,
+
+  const pagina = await metas.minhasContribuicoesMetas('u1', 'APROVADA', 20);
+  assert.equal(pagina.itens.length, 20);
+  assert.equal(pagina.temMais, true);
+  assert.equal(pagina.itens[0].quantidade_oferecida, 5);
+  assert.deepEqual(consultas.at(-1).passos, [
+    ['eq', 'usuario_id', 'u1'],
+    ['eq', 'status_validacao', 'APROVADA'],
+    ['order', 'data_envio', { ascending: false }],
+    ['order', 'id', { ascending: false }],
+    ['range', 20, 40],
+  ]);
+
+  await metas.minhasContribuicoesMetas('u1', 'TODAS', 0);
+  assert.deepEqual(consultas.at(-1).passos[1], ['order', 'data_envio', { ascending: false }]);
+
+  consultas.length = 0;
+  assert.deepEqual(await metas.contarMinhasContribuicoes('u1'), {
+    TODAS: 3,
+    PENDENTE: 3,
+    APROVADA: 3,
+    RECUSADA: 3,
   });
-  assert.equal(regras.filtrarPorSituacao(lista, 'TODAS').length, 4);
-  assert.deepEqual(
-    regras.filtrarPorSituacao(lista, 'APROVADA').map(c => c.id),
-    [2, 3],
+  assert.ok(
+    consultas.every(q => q.colunas === 'id' && q.opcoes.head && q.opcoes.count === 'exact'),
   );
-  assert.equal(regras.filtrarPorSituacao(lista, 'RECUSADA')[0].id, 4);
+
+  consultas.length = 0;
+  await metas.listarMetasPagina('finalizadas', 0);
+  assert.deepEqual(consultas[0].passos[0], ['neq', 'status', 'ABERTA']);
+  await metas.listarPendentes(40);
+  assert.deepEqual(consultas[1].passos.at(-1), ['range', 40, 60]);
+  assert.deepEqual(consultas[1].passos[0], ['eq', 'status_validacao', 'PENDENTE']);
+});
+
+test('Início (RNF0005): metas em destaque vêm filtradas e limitadas no servidor', async () => {
+  const passos = [];
+  const construtor = {};
+  for (const nome of ['eq', 'or', 'order'])
+    construtor[nome] = (...a) => {
+      passos.push([nome, ...a]);
+      return construtor;
+    };
+  construtor.limit = async n => {
+    passos.push(['limit', n]);
+    return { data: [{ id: 1, quantidade_meta: '10', quantidade_arrecadada: '2' }], error: null };
+  };
+  const supabase = { from: () => ({ select: () => construtor }) };
+  const metas = carregar('src/funcionalidades/metas/api.ts', {
+    '@/servicos/supabase': { supabase },
+    '@/compartilhado/paginacao': carregar('src/compartilhado/paginacao.ts'),
+    './comprovante': carregar('src/funcionalidades/metas/comprovante.ts'),
+  });
+  const lista = await metas.listarMetasEmDestaque('2026-12-10');
+  assert.equal(lista[0].quantidade_meta, 10);
+  assert.deepEqual(passos, [
+    ['eq', 'status', 'ABERTA'],
+    ['or', 'data_limite.is.null,data_limite.gte.2026-12-10'],
+    ['order', 'criado_em', { ascending: false }],
+    ['order', 'id', { ascending: false }],
+    ['limit', 20],
+  ]);
+});
+
+test('Detalhe da meta (RNF0005): pendentes todas, conferidas paginadas', async () => {
+  const consultas = [];
+  const supabase = {
+    from: tabela => ({
+      select: () => {
+        const q = { tabela, passos: [] };
+        consultas.push(q);
+        const c = {};
+        for (const nome of ['eq', 'neq', 'order'])
+          c[nome] = (...a) => {
+            q.passos.push([nome, ...a]);
+            return c;
+          };
+        c.single = async () => ({
+          data: { id: 7, quantidade_meta: '10', quantidade_arrecadada: '1' },
+          error: null,
+        });
+        c.range = async (...a) => {
+          q.passos.push(['range', ...a]);
+          const linhas = Array.from({ length: 21 }, (_, i) => ({
+            id: 100 + i,
+            status_validacao: 'APROVADA',
+            quantidade_oferecida: '2',
+          }));
+          return { data: linhas, error: null };
+        };
+        c.then = (ok, falha) =>
+          Promise.resolve({
+            data: [{ id: 1, status_validacao: 'PENDENTE', quantidade_oferecida: '3' }],
+            error: null,
+          }).then(ok, falha);
+        return c;
+      },
+    }),
+  };
+  const metas = carregar('src/funcionalidades/metas/api.ts', {
+    '@/servicos/supabase': { supabase },
+    '@/compartilhado/paginacao': carregar('src/compartilhado/paginacao.ts'),
+    './comprovante': carregar('src/funcionalidades/metas/comprovante.ts'),
+  });
+  const detalhe = await metas.carregarMeta(7);
+  assert.equal(detalhe.meta.quantidade_meta, 10);
+  assert.equal(detalhe.contribuicoes.length, 21, '1 pendente + 20 conferidas');
+  assert.equal(detalhe.contribuicoes[0].quantidade_oferecida, 3);
+  assert.equal(detalhe.maisConferidas, true);
+  const conferidas = consultas.find(q => q.passos.some(p => p[0] === 'neq'));
+  assert.deepEqual(conferidas.passos, [
+    ['eq', 'meta_id', 7],
+    ['neq', 'status_validacao', 'PENDENTE'],
+    ['order', 'data_envio', { ascending: false }],
+    ['order', 'id', { ascending: false }],
+    ['range', 0, 20],
+  ]);
+  await metas.listarConferidasMeta(7, 20);
+  assert.deepEqual(consultas.at(-1).passos.at(-1), ['range', 20, 40]);
 });

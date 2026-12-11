@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { useConsulta } from '@/compartilhado/hooks/useConsulta';
 import { urlImagemDiario } from '../api';
@@ -8,6 +8,8 @@ import { tipo } from '@/compartilhado/tema';
 export function ImagemDiario({ caminho, altura = 220 }: { caminho: string; altura?: number }) {
   const [falhou, setFalhou] = useState(false);
   const [abrindo, setAbrindo] = useState(true);
+  // Um link vencido (a tela ficou aberta além da validade) ganha uma renovação automática.
+  const renovou = useRef(false);
   const { dados, erro, carregando, carregar } = useConsulta(
     useCallback(() => {
       setFalhou(false);
@@ -17,8 +19,18 @@ export function ImagemDiario({ caminho, altura = 220 }: { caminho: string; altur
   );
   // O Image do react-native-web recomeça o carregamento quando esses callbacks mudam;
   // callbacks recriados a cada render causariam um loop de setState.
-  const aoCarregar = useCallback(() => setAbrindo(false), []);
-  const aoFalhar = useCallback(() => setFalhou(true), []);
+  const aoCarregar = useCallback(() => {
+    renovou.current = false;
+    setAbrindo(false);
+  }, []);
+  const aoFalhar = useCallback(() => {
+    if (renovou.current) {
+      setFalhou(true);
+      return;
+    }
+    renovou.current = true;
+    void carregar();
+  }, [carregar]);
   function tentar() {
     setFalhou(false);
     setAbrindo(true);

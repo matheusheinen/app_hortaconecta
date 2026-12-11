@@ -13,7 +13,12 @@ Aplicados em 30/09/2026 ao projeto `hnawclapixopwjyrpxpq`, como `postgres`, nest
 
 Versões no histórico remoto: `20260930142505` e `20260930142520`, respectivamente.
 
-**Pendente de aplicação** (decisão de 05/10/2026), depois dos dois acima:
+> **Situação em 10/12/2026:** todos os arquivos desta pasta estão **aplicados** no remoto
+> (conferidos em 07/11/2026 com `docs/reconciliacao/VERIFICAR_RECONCILIACOES.sql`; autoria do
+> Diário aplicada em 09/11/2026; as quatro criadas em 09/12/2026, no fim deste arquivo,
+> aplicadas pela equipe em 10/12/2026). Os avisos "até ser aplicada…" abaixo ficam como registro.
+
+Aplicados depois dos dois acima (decisão de 05/10/2026 em diante):
 
 3. `20261005150000_contribuicoes_metas_pix.sql` (**aplicada em 23/10/2026**; as tabelas de
    materiais já não existiam no remoto, então não houve perda de dados): PIX em `configuracao_instituicao`,
@@ -93,30 +98,28 @@ Novas presenças usam check-in com código e carga horária prevista registrada.
 Presenças antigas não recebem check-in/horas retroativos. Propostas aprovadas
 continuam independentes do calendário.
 
-5. `20261023170000_comprovantes_storage.sql` (**aplicada em 23/10/2026**, B22): bucket privado `comprovantes`, RPC
+12. `20261023170000_comprovantes_storage.sql` (**aplicada em 23/10/2026**, B22): bucket privado `comprovantes`, RPC
    `comprovante_caminho`, policies de Storage e restrição em `contribuicoes.url_comprovante`.
    Verificação local: `node --test tests/comprovantes-storage.test.cjs`. Não depende do PIX.
-6. `20261023190000_comprovantes_formatos.sql` (**aplicada em 23/10/2026**, B22): o bucket passa a aceitar JPEG, PNG e
+13. `20261023190000_comprovantes_formatos.sql` (**aplicada em 23/10/2026**, B22): o bucket passa a aceitar JPEG, PNG e
    WebP, `comprovante_caminho(p_ext)` recebe a extensão, a gestão anexa comprovante ao
-   registrar doação e o doador lê o arquivo ligado à contribuição dele. Depende do item 5.
+   registrar doação e o doador lê o arquivo ligado à contribuição dele. Depende do item 12.
    Verificação local: `node --test tests/comprovantes-formatos.test.cjs`.
-7. `20261023200000_arrecadacao_trigger.sql` (**pendente de aplicação**, B24): versiona o trigger que
+14. `20261023200000_arrecadacao_trigger.sql` (**aplicada; conferida em 07/11/2026**, B24): versiona o trigger que
    recalcula `quantidade_arrecadada` (soma das APROVADA) em INSERT, UPDATE e DELETE. O remoto já
    tem essa lógica; a migration é idempotente e só corrige totais divergentes. Verificação local:
    `node --test tests/contribuicoes-metas.test.cjs`.
-8. `20261023210000_contribuicoes_conferencia.sql` (**pendente de aplicação**, B23): gatilho que só deixa
+15. `20261023210000_contribuicoes_conferencia.sql` (**aplicada; conferida em 07/11/2026**, B23): gatilho que só deixa
    conferir contribuição PENDENTE (aprovada ou recusada não volta atrás), impede trocar meta, doador, valor,
-   comprovante e data de envio na conferência e exige motivo ao recusar. Depende do item 7. O app funciona
-   sem ela, mas a trava passa a valer só depois. Verificação local:
+   comprovante e data de envio na conferência e exige motivo ao recusar. Depende do item 14. Verificação local:
    `node --test tests/contribuicoes-conferencia.test.cjs`.
-9. `20261108120000_diario_menores.sql` (**aplicada; conferida em 07/11/2026**, B26): colunas
+16. `20261108120000_diario_menores.sql` (**aplicada; conferida em 07/11/2026**, B26): colunas
    `diario_transparencia.imagem_com_menores` e `autorizacao_responsaveis`, com a restrição
    `diario_menores_com_autorizacao`, e a RPC `diario_salvar_revisao` de 8 parâmetros, que só
    aceita imagem com crianças ou adolescentes quando a gestão declara a autorização dos
    responsáveis. A versão de 6 parâmetros deixa de ser chamável pelo app. Depende da
-   reconciliação 02. Verificação local: `node --test tests/diario-menores.test.cjs`. Como já foi
-   aplicada, a versão do app sem este PR não consegue salvar publicação no Diário (a RPC antiga
-   foi fechada ao cliente); integrar o PR #20 o quanto antes.
+   reconciliação 02. Verificação local: `node --test tests/diario-menores.test.cjs`. A RPC antiga
+   foi fechada ao cliente; o app usa a nova desde a integração do PR #20.
 
 As novas tabelas recebem RLS e grants explícitos; funções privadas não ficam
 acessíveis ao cliente. Contas autenticadas leem o próprio perfil, e a gestão
@@ -142,3 +145,65 @@ expõe, somente para publicações visíveis, o nome e o caminho da foto do auto
 bucket privado `perfil-fotos` permite assinar apenas fotos de usuários que publicaram no Diário;
 as regras de leitura do restante do perfil permanecem restritas. Depende das reconciliações 02
 e da migration `20261021120000_foto_perfil.sql`.
+
+**Auditoria das contribuições (RNF0007, aplicada e conferida em 10/12/2026):**
+`20261209120000_contribuicoes_auditoria.sql` acrescenta a policy RESTRICTIVE
+`contribuicoes_conferida_sem_delete` (só contribuição PENDENTE pode ser excluída pelo app) e o
+gatilho `contribuicoes_carimbo`, que grava `data_envio` em todo INSERT e `validado_em`, com
+`validado_por` = usuário logado, quando a contribuição sai de PENDENTE, sempre com a hora do
+servidor. Exclusões em cascata feitas pelo administrador (remoção de usuário pela LGPD) não passam
+por RLS e continuam funcionando. Depende do item 15 (conferência). Idempotente: pode ser
+reexecutada. O app atual funciona com ou sem ela. Verificação local:
+`node --test tests/contribuicoes-auditoria.test.cjs`; no remoto, a linha 18 de
+`docs/reconciliacao/VERIFICAR_RECONCILIACOES.sql`.
+
+**Exclusão de dados (B34, aplicada em 10/12/2026):** `20261209130000_exclusao_dados.sql` cria a
+coluna `usuarios.exclusao_concluida_em` e a RPC `gestao_anonimizar_usuario(p_usuario)`, com a
+qual a gestão conclui um pedido de exclusão anonimizando a conta (nome "Usuário removido"; saem
+dados pessoais, foto, habilidades, candidaturas sem presença, notificações, aparelhos de push e
+e-mail, senha, identidades e sessões em `auth`). Presenças confirmadas, contribuições e
+comprovantes ficam sem identificação. A RPC devolve o caminho da foto, e as policies de
+`perfil-fotos` passam a deixar a gestão ler e apagar só fotos de contas já anonimizadas; as
+restritivas recebem essa condição **somada** à definição atual, preservando a leitura das fotos
+de autores do Diário. Depende do modo gestor, da foto do perfil e, se aplicada, da autoria do
+Diário. Não reaplicar. Verificação local: `node --test tests/exclusao-dados-banco.test.cjs`.
+
+**Limpeza de convidados (aplicada em 10/12/2026):** `20261209140000_convidados_limpeza.sql` cria
+`voluntariado_privado.limpar_convidados(p_dias)` e agenda no pg_cron a rotina diária
+`convidados-limpeza` (04:15 UTC), que apaga até 1000 contas anônimas por dia sem login nem
+renovação de sessão há 7 dias. Contas com e-mail não são tocadas. Depende do convidado.
+Idempotente. Verificação local: `node --test tests/convidados-limpeza.test.cjs`.
+
+**Policies das áreas da atividade (versionamento, aplicada em 10/12/2026 sem efeito no remoto):**
+`20261209150000_atividade_habilidades_policies.sql` registra as três policies de
+`atividade_habilidades` criadas no remoto pela migration `20260927230000_areas_da_atividade`, que
+nunca entrou no repositório. Cada policy só é criada se faltar, com o texto do catálogo remoto.
+Idempotente. Verificação local: `node --test tests/atividade-habilidades-policies.test.cjs`.
+
+Aplicadas nesta ordem: auditoria das contribuições, exclusão de dados, limpeza de convidados e
+policies das áreas. Conferência: linhas 18 a 21 de `docs/reconciliacao/VERIFICAR_RECONCILIACOES.sql`.
+
+**Campos de auditoria (RNF0007, aplicada e conferida em 10/12/2026):** `20261210120000_auditoria_registros.sql` acrescenta
+`criado_em` e `atualizado_em` (timestamptz, obrigatórios) onde faltavam: `criado_em` em
+`voluntarios`, `ongs`, `configuracao_instituicao` e `diario_transparencia`; os dois em
+`inscricoes_atividades` e `contribuicoes`; `atualizado_em` em `notificacoes`; e só `criado_em` em
+`usuario_habilidades` e `atividade_habilidades`, cujas linhas são inseridas e apagadas, nunca
+alteradas. Os registros existentes recebem a melhor data disponível (por exemplo,
+`data_inscricao`, `data_envio`, `data_publicacao` ou a criação do usuário). O gatilho
+`auditoria_carimbo` grava a hora do servidor (o cliente não forja nenhum dos dois campos) e
+substitui o antigo `set_atualizado_em` em `voluntarios`, `ongs` e `configuracao_instituicao`. A
+carga roda com os gatilhos de usuário desligados só dentro da transação, porque a conferência
+recusa UPDATE em contribuição já conferida. Idempotente. O app funciona com ou sem ela.
+Verificação local: `node --test tests/auditoria-registros.test.cjs`.
+
+**Diário: atividade e textos para convidado (RF0013, UC02, aplicada e conferida em 10/12/2026):**
+`20261210130000_diario_atividade_textos.sql` cria a RPC `diario_salvar_revisao` de 9 parâmetros
+(`p_atividade`), que grava o vínculo opcional da publicação com uma atividade, e
+`diario_listar_textos(p_antes_data, p_antes_id, p_limite)`, que devolve ao convidado só título,
+texto, data e atividade das publicações PUBLICADAS, sem imagem, autor nem marcação de menores. A
+tabela e as imagens continuam fechadas ao convidado. A RPC de 8 parâmetros continua chamável.
+Depende do item 16. Idempotente. O app a partir de 10/12/2026 depende dela: salva o Diário com 9
+parâmetros e a aba Diário do convidado usa a RPC nova. Verificação local:
+`node --test tests/diario-atividade-textos.test.cjs`.
+
+Conferência das duas: linhas 22 e 23 de `docs/reconciliacao/VERIFICAR_RECONCILIACOES.sql`.

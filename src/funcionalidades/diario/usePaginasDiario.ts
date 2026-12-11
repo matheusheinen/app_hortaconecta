@@ -1,17 +1,21 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { mensagemErro } from '@/compartilhado/utils/erros';
-import { listarDiarioPagina } from './api';
-import { juntarPaginas } from './paginas';
-import type { Publicacao } from './tipos';
+import { juntarPaginas } from '@/compartilhado/paginacao';
+
+type ItemPagina = { id: number; data_publicacao: string };
+type CarregarPagina<T> = (
+  antes: { data: string; id: number } | null,
+) => Promise<{ itens: T[]; temMais: boolean }>;
 
 /**
  * Feed paginado do Diário (RF0013): carrega a primeira página ao focar a tela
  * e as seguintes em "Carregar mais". Respostas de uma carga anterior são
- * ignoradas, como em useConsulta.
+ * ignoradas, como em useConsulta. O feed completo usa `listarDiarioPagina`; o
+ * convidado, `listarTextosDiario`. A função precisa ser estável (definida fora do componente).
  */
-export function usePaginasDiario() {
-  const [itens, setItens] = useState<Publicacao[] | null>(null);
+export function usePaginasDiario<T extends ItemPagina>(listar: CarregarPagina<T>) {
+  const [itens, setItens] = useState<T[] | null>(null);
   const [temMais, setTemMais] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -24,7 +28,7 @@ export function usePaginasDiario() {
     setCarregando(true);
     setErro(null);
     try {
-      const pagina = await listarDiarioPagina(null);
+      const pagina = await listar(null);
       if (atual !== sequencia.current) return;
       setItens(pagina.itens);
       setTemMais(pagina.temMais);
@@ -35,7 +39,7 @@ export function usePaginasDiario() {
     } finally {
       if (atual === sequencia.current) setCarregando(false);
     }
-  }, []);
+  }, [listar]);
 
   const carregarMais = useCallback(async () => {
     const ultimo = itens?.at(-1);
@@ -45,7 +49,7 @@ export function usePaginasDiario() {
     setCarregandoMais(true);
     setErro(null);
     try {
-      const pagina = await listarDiarioPagina({ data: ultimo.data_publicacao, id: ultimo.id });
+      const pagina = await listar({ data: ultimo.data_publicacao, id: ultimo.id });
       if (atual !== sequencia.current) return;
       setItens(anteriores => juntarPaginas(anteriores ?? [], pagina.itens));
       setTemMais(pagina.temMais);
@@ -55,7 +59,7 @@ export function usePaginasDiario() {
       ocupado.current = false;
       setCarregandoMais(false);
     }
-  }, [itens]);
+  }, [itens, listar]);
 
   useFocusEffect(
     useCallback(() => {

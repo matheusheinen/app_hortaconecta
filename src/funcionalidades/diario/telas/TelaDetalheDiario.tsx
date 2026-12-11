@@ -8,7 +8,7 @@ import { useConsulta } from '@/compartilhado/hooks/useConsulta';
 import { confirmarAcao, confirmarExclusao } from '@/compartilhado/utils/confirmar';
 import { compartilharTexto } from '@/compartilhado/utils/compartilhar';
 import { tipo } from '@/compartilhado/tema';
-import { detalheDiario, excluirDiario, statusDiario } from '../api';
+import { detalheDiario, excluirDiario, statusDiario, tituloAtividade } from '../api';
 import { textoCompartilharPublicacao } from '../compartilhar';
 import { DataPublicacao } from '../componentes/DataPublicacao';
 import { ImagemDiario } from '../componentes/ImagemDiario';
@@ -25,6 +25,13 @@ export function TelaDetalheDiario({
   const { ehGestao: gestao } = useSessaoAtual();
   const { dados, erro, carregando, carregar } = useConsulta(
     useCallback(() => detalheDiario(id), [id]),
+  );
+  const atividadeId = dados?.atividade_id ?? null;
+  const atividade = useConsulta(
+    useCallback(
+      async () => (atividadeId === null ? null : tituloAtividade(atividadeId).catch(() => null)),
+      [atividadeId],
+    ),
   );
   const acao = useAcao();
   function mudarVisibilidade() {
@@ -56,6 +63,7 @@ export function TelaDetalheDiario({
         <>
           <Text style={tipo.titulo}>{dados.titulo}</Text>
           <DataPublicacao p={dados} />
+          {atividade.dados ? <Text style={tipo.apoio}>Atividade: {atividade.dados}</Text> : null}
           {dados.imagem_caminho ? <ImagemDiario caminho={dados.imagem_caminho} /> : null}
           <Text style={tipo.corpo}>
             {dados.texto ?? dados.descricao_curta ?? 'Relato não informado.'}

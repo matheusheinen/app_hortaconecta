@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useSessaoAtual } from '@/funcionalidades/autenticacao/ContextoSessao';
 import { memoTela } from '@/compartilhado/componentes/memoTela';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useConsulta } from '@/compartilhado/hooks/useConsulta';
+import { useListaPaginada } from '@/compartilhado/hooks/useListaPaginada';
+import { BotaoVerMais } from '@/compartilhado/componentes/BotaoVerMais';
 import {
   arquivarAtividade,
+  contarAtividadesPorAba,
   excluirAtividade as excluirAtividadeApi,
-  listarAtividades,
+  listarAtividadesPagina,
 } from '../api';
 import { cores, espaco, tipo } from '@/compartilhado/tema';
 import { rotuloStatusAtividade, type Atividade } from '../tipos';
-import { AbasFiltro, Botao } from '@/compartilhado/componentes/Ui';
+import { AbasFiltro } from '@/compartilhado/componentes/Ui';
 import { CartaoFluxo, TelaFluxo } from '@/compartilhado/componentes/TelaFluxo';
-import { abaDaAtividade, type AbaAtividades } from '../regras';
+import type { AbaAtividades } from '../regras';
 import { mensagemErro } from '@/compartilhado/utils/erros';
 import { confirmarExclusao } from '@/compartilhado/utils/confirmar';
 
@@ -34,15 +37,18 @@ export const TelaAtividades = memoTela(function TelaAtividades({
   onHistorico,
 }: Props) {
   const { ehGestao, convidado } = useSessaoAtual();
-  const { dados, carregando, erro, carregar } = useConsulta(listarAtividades);
   const [aba, setAba] = useState<AbaAtividades>('abertas');
-  const porAba = (alvo: AbaAtividades) =>
-    (dados ?? []).filter(a => abaDaAtividade(a, ehGestao) === alvo);
-  const abertas = porAba('abertas');
-  // Finalizadas e arquivadas: a mais recente primeiro.
-  const finalizadas = porAba('finalizadas').reverse();
-  const arquivadas = porAba('arquivadas').reverse();
-  const visiveis = aba === 'abertas' ? abertas : aba === 'finalizadas' ? finalizadas : arquivadas;
+  const lista = useListaPaginada(
+    useCallback((desde: number) => listarAtividadesPagina(aba, desde), [aba]),
+  );
+  const { dados: contagem, carregar: recontar } = useConsulta(
+    useCallback(() => contarAtividadesPorAba(ehGestao), [ehGestao]),
+  );
+  const { itens: dados, carregar: recarregarLista } = lista;
+  const visiveis = dados ?? [];
+  const carregar = useCallback(async () => {
+    await Promise.all([recontar(), recarregarLista()]);
+  }, [recontar, recarregarLista]);
 
   async function arquivar(atividade: Atividade, arquivada: boolean) {
     try {
@@ -75,9 +81,9 @@ export const TelaAtividades = memoTela(function TelaAtividades({
     <TelaFluxo
       titulo={ehGestao ? 'Atividades' : 'Voluntariado'}
       voltar={voltar}
-      erro={erro}
-      carregando={carregando}
-      atualizar={carregar}
+      erro={lista.erro}
+      carregando={lista.carregando && !dados}
+      atualizar={() => void carregar()}
     >
       <Text style={[tipo.corpo, estilos.descricaoPagina]}>
         {ehGestao
@@ -114,18 +120,14 @@ export const TelaAtividades = memoTela(function TelaAtividades({
         valor={aba}
         aoMudar={setAba}
         opcoes={[
-          { valor: 'abertas', rotulo: 'Abertas', quantidade: dados ? abertas.length : undefined },
-          {
-            valor: 'finalizadas',
-            rotulo: 'Finalizadas',
-            quantidade: dados ? finalizadas.length : undefined,
-          },
+          { valor: 'abertas', rotulo: 'Abertas', quantidade: contagem?.abertas },
+          { valor: 'finalizadas', rotulo: 'Finalizadas', quantidade: contagem?.finalizadas },
           ...(ehGestao
             ? [
                 {
                   valor: 'arquivadas' as const,
                   rotulo: 'Arquivadas',
-                  quantidade: dados ? arquivadas.length : undefined,
+                  quantidade: contagem?.arquivadas,
                 },
               ]
             : []),
@@ -196,6 +198,11 @@ export const TelaAtividades = memoTela(function TelaAtividades({
           ) : null}
         </CartaoFluxo>
       ))}
+      <BotaoVerMais
+        temMais={lista.temMais}
+        carregando={lista.carregandoMais}
+        onPress={() => void lista.carregarMais()}
+      />
     </TelaFluxo>
   );
 });

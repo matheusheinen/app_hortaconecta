@@ -1,6 +1,8 @@
 import { supabase } from '@/servicos/supabase';
+import { cortarPagina, intervaloPagina, type Pagina } from '@/compartilhado/paginacao';
 import { declararComComprovante, imagemComprovante } from './comprovante';
 import type { Contribuicao, Meta, MetaFormulario, TipoMeta } from './tipos';
+import type { FiltroContribuicoes } from './regras';
 
 export type ContribuicaoComDoador = Contribuicao & { usuarios: { nome: string } | null };
 export type MinhaContribuicaoMeta = Contribuicao & {
@@ -24,57 +26,135 @@ function comoMeta(linha: Record<string, unknown>): Meta {
   };
 }
 
-/** Voluntários veem metas abertas primeiro; a gestão também vê as encerradas. */
-export async function listarMetas(): Promise<Meta[]> {
+export type AbaMetas = 'abertas' | 'finalizadas';
+
+function consultaMetas(aba: AbaMetas, contar: boolean) {
+  const base = supabase
+    .from('metas_demandas')
+    .select(contar ? 'id' : colunasMeta, contar ? { count: 'exact', head: true } : {});
+  return aba === 'abertas' ? base.eq('status', 'ABERTA') : base.neq('status', 'ABERTA');
+}
+
+/** Uma página da aba de metas (RNF0005), das mais novas para as mais antigas. */
+export async function listarMetasPagina(aba: AbaMetas, desde: number): Promise<Pagina<Meta>> {
+  const { data, error } = await consultaMetas(aba, false)
+    .order('criado_em', { ascending: false })
+    .order('id', { ascending: false })
+    .range(...intervaloPagina(desde));
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error('Não foi possível carregar as metas.');
+  return cortarPagina((data as unknown as Record<string, unknown>[]).map(comoMeta));
+}
+
+/** Quantidade de metas em cada aba, sem baixar as linhas. */
+export async function contarMetasPorAba(): Promise<Record<AbaMetas, number>> {
+  const [abertas, finalizadas] = await Promise.all([
+    consultaMetas('abertas', true),
+    consultaMetas('finalizadas', true),
+  ]);
+  if (abertas.error) throw abertas.error;
+  if (finalizadas.error) throw finalizadas.error;
+  return { abertas: abertas.count ?? 0, finalizadas: finalizadas.count ?? 0 };
+}
+
+/**
+ * Metas candidatas ao destaque do Início (RNF0005): abertas, com prazo vigente, das mais
+ * novas para as mais antigas, no máximo `limite`. A comparação entre arrecadado e meta fica
+ * no app (o PostgREST não compara duas colunas); com o limite, uma meta já atingida não
+ * esconde a seguinte, salvo se as `limite` mais novas estiverem todas atingidas.
+ */
+export async function listarMetasEmDestaque(hoje: string, limite = 20): Promise<Meta[]> {
   const { data, error } = await supabase
     .from('metas_demandas')
     .select(colunasMeta)
-    .order('status', { ascending: true })
-    .order('criado_em', { ascending: false });
+    .eq('status', 'ABERTA')
+    .or(`data_limite.is.null,data_limite.gte.${hoje}`)
+    .order('criado_em', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(limite);
   if (error) throw error;
   if (!Array.isArray(data)) throw new Error('Não foi possível carregar as metas.');
   return data.map(comoMeta);
 }
 
-export async function carregarMeta(
+// contribuicoes aponta duas vezes para usuarios (doador e validador): a FK define o embed.
+// A RLS já limita: a gestão vê todas; o voluntário, só as próprias.
+const colunasContribuicaoDoador = '*, usuarios!contribuicoes_usuario_id_fkey(nome)';
+
+function comoContribuicoes(linhas: unknown): ContribuicaoComDoador[] {
+  return ((linhas ?? []) as ContribuicaoComDoador[]).map(c => ({
+    ...c,
+    quantidade_oferecida: Number(c.quantidade_oferecida),
+  }));
+}
+
+/** Uma página das contribuições já conferidas de uma meta, das mais novas (RNF0005). */
+export async function listarConferidasMeta(
   id: number,
-): Promise<{ meta: Meta; contribuicoes: ContribuicaoComDoador[] }> {
-  const [meta, contribuicoes] = await Promise.all([
+  desde: number,
+): Promise<Pagina<ContribuicaoComDoador>> {
+  const { data, error } = await supabase
+    .from('contribuicoes')
+    .select(colunasContribuicaoDoador)
+    .eq('meta_id', id)
+    .neq('status_validacao', 'PENDENTE')
+    .order('data_envio', { ascending: false })
+    .order('id', { ascending: false })
+    .range(...intervaloPagina(desde));
+  if (error) throw error;
+  return cortarPagina(comoContribuicoes(data));
+}
+
+/**
+ * Meta e contribuições para o detalhe: todas as pendentes (precisam ser conferidas) e a
+ * primeira página das conferidas; `maisConferidas` indica que há outras (RNF0005).
+ */
+export async function carregarMeta(id: number): Promise<{
+  meta: Meta;
+  contribuicoes: ContribuicaoComDoador[];
+  maisConferidas: boolean;
+}> {
+  const [meta, pendentes, conferidas] = await Promise.all([
     supabase.from('metas_demandas').select(colunasMeta).eq('id', id).single(),
-    // contribuicoes aponta duas vezes para usuarios (doador e validador): a FK define o embed.
-    // A RLS já limita: a gestão vê todas; o voluntário, só as próprias.
     supabase
       .from('contribuicoes')
-      .select('*, usuarios!contribuicoes_usuario_id_fkey(nome)')
+      .select(colunasContribuicaoDoador)
       .eq('meta_id', id)
+      .eq('status_validacao', 'PENDENTE')
       .order('data_envio', { ascending: false }),
+    listarConferidasMeta(id, 0),
   ]);
   if (meta.error) throw meta.error;
-  if (contribuicoes.error) throw contribuicoes.error;
+  if (pendentes.error) throw pendentes.error;
   return {
     meta: comoMeta(meta.data),
-    contribuicoes: (contribuicoes.data ?? []).map(c => ({
-      ...c,
-      quantidade_oferecida: Number(c.quantidade_oferecida),
-    })) as ContribuicaoComDoador[],
+    contribuicoes: [...comoContribuicoes(pendentes.data), ...conferidas.itens],
+    maisConferidas: conferidas.temMais,
   };
 }
 
-/** Fila da gestão: contribuições PENDENTE de todas as metas, das mais antigas às mais novas. */
-export async function listarPendentes(): Promise<ContribuicaoPendente[]> {
+/**
+ * Fila da gestão: contribuições PENDENTE de todas as metas, das mais antigas às mais
+ * novas, uma página por vez (RNF0005).
+ */
+export async function listarPendentes(desde = 0): Promise<Pagina<ContribuicaoPendente>> {
   const { data, error } = await supabase
     .from('contribuicoes')
     .select(
       '*, usuarios!contribuicoes_usuario_id_fkey(nome), metas_demandas(id, titulo, tipo, unidade_medida)',
     )
     .eq('status_validacao', 'PENDENTE')
-    .order('data_envio', { ascending: true });
+    .order('data_envio', { ascending: true })
+    .order('id', { ascending: true })
+    .range(...intervaloPagina(desde));
   if (error) throw error;
   if (!Array.isArray(data)) throw new Error('Não foi possível carregar a fila de conferência.');
-  return data.map(c => ({
-    ...c,
-    quantidade_oferecida: Number(c.quantidade_oferecida),
-  })) as ContribuicaoPendente[];
+  return cortarPagina(
+    data.map(c => ({
+      ...c,
+      quantidade_oferecida: Number(c.quantidade_oferecida),
+    })) as ContribuicaoPendente[],
+  );
 }
 
 export async function contarPendentes(): Promise<number> {
@@ -86,20 +166,49 @@ export async function contarPendentes(): Promise<number> {
   return count ?? 0;
 }
 
+function consultaMinhas(usuarioId: string, filtro: FiltroContribuicoes, contar: boolean) {
+  const base = supabase
+    .from('contribuicoes')
+    .select(
+      contar ? 'id' : '*, metas_demandas(id, titulo, tipo, unidade_medida, status)',
+      contar ? { count: 'exact', head: true } : {},
+    )
+    .eq('usuario_id', usuarioId);
+  return filtro === 'TODAS' ? base : base.eq('status_validacao', filtro);
+}
+
+/** Uma página das contribuições do usuário na situação escolhida (RF0011, RNF0005). */
 export async function minhasContribuicoesMetas(
   usuarioId: string,
-): Promise<MinhaContribuicaoMeta[]> {
-  const { data, error } = await supabase
-    .from('contribuicoes')
-    .select('*, metas_demandas(id, titulo, tipo, unidade_medida, status)')
-    .eq('usuario_id', usuarioId)
-    .order('data_envio', { ascending: false });
+  filtro: FiltroContribuicoes,
+  desde: number,
+): Promise<Pagina<MinhaContribuicaoMeta>> {
+  const { data, error } = await consultaMinhas(usuarioId, filtro, false)
+    .order('data_envio', { ascending: false })
+    .order('id', { ascending: false })
+    .range(...intervaloPagina(desde));
   if (error) throw error;
   if (!Array.isArray(data)) throw new Error('Não foi possível carregar suas contribuições.');
-  return data.map(c => ({
-    ...c,
-    quantidade_oferecida: Number(c.quantidade_oferecida),
-  })) as MinhaContribuicaoMeta[];
+  return cortarPagina(
+    (data as unknown as MinhaContribuicaoMeta[]).map(c => ({
+      ...c,
+      quantidade_oferecida: Number(c.quantidade_oferecida),
+    })),
+  );
+}
+
+/** Quantidade das contribuições do usuário em cada situação, sem baixar as linhas. */
+export async function contarMinhasContribuicoes(
+  usuarioId: string,
+): Promise<Record<FiltroContribuicoes, number>> {
+  const filtros: FiltroContribuicoes[] = ['TODAS', 'PENDENTE', 'APROVADA', 'RECUSADA'];
+  const respostas = await Promise.all(filtros.map(f => consultaMinhas(usuarioId, f, true)));
+  const contagem = { TODAS: 0, PENDENTE: 0, APROVADA: 0, RECUSADA: 0 };
+  respostas.forEach((r, i) => {
+    if (r.error) throw r.error;
+    contagem[filtros[i]] = r.count ?? 0;
+  });
+  return contagem;
 }
 
 export async function salvarMeta(id: number | null, campos: MetaFormulario): Promise<void> {
@@ -198,6 +307,8 @@ export async function registrarRecebimento(params: {
       quantidade_oferecida: params.quantidade,
       status_validacao: 'APROVADA',
       validado_por: params.gestaoId,
+      // A restrição de coerência exige o campo; o gatilho contribuicoes_carimbo
+      // (20261209120000) troca pelo horário do servidor.
       validado_em: new Date().toISOString(),
       observacao_validacao: params.observacao,
       ...(caminho ? { url_comprovante: caminho } : {}),
@@ -217,6 +328,8 @@ export async function validarContribuicao(
     .update({
       status_validacao: aprovada ? 'APROVADA' : 'RECUSADA',
       validado_por: gestaoId,
+      // A restrição de coerência exige o campo; o gatilho contribuicoes_carimbo
+      // (20261209120000) troca pelo horário do servidor.
       validado_em: new Date().toISOString(),
       observacao_validacao: observacao,
     })
@@ -232,6 +345,7 @@ export async function listarVoluntarios(): Promise<{ id: string; nome: string }[
     .from('usuarios')
     .select('id, nome')
     .eq('tipo_perfil', 'VOLUNTARIO')
+    .is('exclusao_concluida_em', null)
     .order('nome');
   if (error) throw error;
   return data ?? [];

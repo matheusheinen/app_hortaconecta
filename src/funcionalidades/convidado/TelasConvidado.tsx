@@ -14,9 +14,11 @@ export function TelaInicioConvidado({
   criarConta,
   atividades,
   metas,
+  diario,
 }: AcoesConvidado & {
   atividades: () => void;
   metas: () => void;
+  diario: () => void;
 }) {
   const { configuracao } = useConfiguracaoInstituicao();
   return (
@@ -37,6 +39,7 @@ export function TelaInicioConvidado({
       <View style={estilos.atalhos}>
         <Atalho titulo="Ver atividades" icone="pessoas" onPress={atividades} />
         <Atalho titulo="Ver doações" icone="caixa" onPress={metas} />
+        <Atalho titulo="Ler o Diário" icone="livro" onPress={diario} />
       </View>
       <Botao titulo="Criar conta ou entrar" onPress={criarConta} />
     </ScrollView>
@@ -69,7 +72,7 @@ function Atalho({
   onPress,
 }: {
   titulo: string;
-  icone: 'pessoas' | 'caixa';
+  icone: 'pessoas' | 'caixa' | 'livro';
   onPress: () => void;
 }) {
   return (

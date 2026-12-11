@@ -88,7 +88,7 @@ test('Diário: sem imagem dispensa upload; falha de banco não aparenta sucesso'
   );
 });
 
-test('Diário: adaptador envia JPEG sem sobrescrever, solicita URL por 60s e propaga erro (Storage simulado)', async () => {
+test('Diário: adaptador envia JPEG sem sobrescrever, solicita URL por 10 min e propaga erro (Storage simulado)', async () => {
   const chamadas = [];
   let falhaUpload = false;
   const cliente = {
@@ -143,7 +143,7 @@ test('Diário: adaptador envia JPEG sem sobrescrever, solicita URL por 60s e pro
   );
   assert.equal(chamadas.find(c => c.nome === 'diario_salvar_revisao').args.p_revisao, 3);
   await api.exports.urlImagemDiario('gestao/arquivo.jpg');
-  assert.equal(chamadas.at(-1).segundos, 60);
+  assert.equal(chamadas.at(-1).segundos, 600);
   falhaUpload = true;
   chamadas.length = 0;
   await assert.rejects(api.exports.salvarDiario(dados), /Falha no envio da imagem/);

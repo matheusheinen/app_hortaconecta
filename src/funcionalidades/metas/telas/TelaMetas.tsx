@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useSessaoAtual } from '@/funcionalidades/autenticacao/ContextoSessao';
 import { memoTela } from '@/compartilhado/componentes/memoTela';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AbasFiltro } from '@/compartilhado/componentes/Ui';
 import { CartaoFluxo, TelaFluxo } from '@/compartilhado/componentes/TelaFluxo';
 import { useConsulta } from '@/compartilhado/hooks/useConsulta';
+import { useListaPaginada } from '@/compartilhado/hooks/useListaPaginada';
+import { BotaoVerMais } from '@/compartilhado/componentes/BotaoVerMais';
 import { formatarDataCurta, hojeIso } from '@/compartilhado/utils/datas';
 import { cores, espaco, tipo } from '@/compartilhado/tema';
-import { contarPendentes, listarMetas } from '../api';
-import { descreverProgresso, metaFinalizada, prazoVencido } from '../regras';
+import { contarMetasPorAba, contarPendentes, listarMetasPagina, type AbaMetas } from '../api';
+import { descreverProgresso, prazoVencido } from '../regras';
 import { rotuloStatusMeta } from '../tipos';
 import { ProgressoMeta } from '../componentes/IndicadoresMeta';
 
@@ -43,19 +45,24 @@ export const TelaMetas = memoTela(function TelaMetas({
   fila: () => void;
 }) {
   const { ehGestao, convidado } = useSessaoAtual();
-  const { dados, erro, carregando, carregar } = useConsulta(listarMetas);
   const hoje = hojeIso();
-  const [aba, setAba] = useState<'abertas' | 'finalizadas'>('abertas');
-  const abertas = (dados ?? []).filter(m => !metaFinalizada(m));
-  const finalizadas = (dados ?? []).filter(metaFinalizada);
-  const visiveis = aba === 'abertas' ? abertas : finalizadas;
+  const [aba, setAba] = useState<AbaMetas>('abertas');
+  const lista = useListaPaginada(
+    useCallback((desde: number) => listarMetasPagina(aba, desde), [aba]),
+  );
+  const { dados: contagem, carregar: recontar } = useConsulta(contarMetasPorAba);
+  const dados = lista.itens;
+  const visiveis = dados ?? [];
   return (
     <TelaFluxo
       titulo={ehGestao ? 'Metas e doações' : 'Contribuir'}
       voltar={voltar}
-      erro={erro}
-      carregando={carregando}
-      atualizar={carregar}
+      erro={lista.erro}
+      carregando={lista.carregando && !dados}
+      atualizar={() => {
+        void recontar();
+        void lista.carregar();
+      }}
     >
       <Text style={[tipo.corpo, estilos.descricaoPagina]}>
         {ehGestao
@@ -84,12 +91,8 @@ export const TelaMetas = memoTela(function TelaMetas({
         valor={aba}
         aoMudar={setAba}
         opcoes={[
-          { valor: 'abertas', rotulo: 'Abertas', quantidade: dados ? abertas.length : undefined },
-          {
-            valor: 'finalizadas',
-            rotulo: 'Finalizadas',
-            quantidade: dados ? finalizadas.length : undefined,
-          },
+          { valor: 'abertas', rotulo: 'Abertas', quantidade: contagem?.abertas },
+          { valor: 'finalizadas', rotulo: 'Finalizadas', quantidade: contagem?.finalizadas },
         ]}
       />
       {dados && !visiveis.length ? (
@@ -132,6 +135,11 @@ export const TelaMetas = memoTela(function TelaMetas({
           </CartaoFluxo>
         </Pressable>
       ))}
+      <BotaoVerMais
+        temMais={lista.temMais}
+        carregando={lista.carregandoMais}
+        onPress={() => void lista.carregarMais()}
+      />
     </TelaFluxo>
   );
 });

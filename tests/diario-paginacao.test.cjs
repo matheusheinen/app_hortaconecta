@@ -129,7 +129,7 @@ function compilar(arquivo, dependencias) {
 }
 
 const regras = compilar('src/funcionalidades/diario/regras.ts', {});
-const paginas = compilar('src/funcionalidades/diario/paginas.ts', {});
+const paginas = compilar('src/compartilhado/paginacao.ts', {});
 const publicacao = id => ({
   revisao: 1,
   id,
@@ -211,4 +211,14 @@ test('Diário (RF0013): sem a RPC no banco, cai para a lista inteira', async () 
     diario_listar_pagina: { data: null, error: new Error('falha de rede') },
   });
   await assert.rejects(outroErro.listarDiarioPagina(null), /falha de rede/);
+});
+
+test('Paginação (RNF0005): intervalo pede uma linha a mais e o corte a separa', () => {
+  assert.equal(paginas.TAMANHO_PAGINA, 20);
+  assert.deepEqual(paginas.intervaloPagina(0), [0, 20]);
+  assert.deepEqual(paginas.intervaloPagina(20), [20, 40]);
+  assert.deepEqual(paginas.intervaloPagina(-5), [0, 20]);
+  const linhas = Array.from({ length: 21 }, (_, i) => i);
+  assert.deepEqual(paginas.cortarPagina(linhas), { itens: linhas.slice(0, 20), temMais: true });
+  assert.deepEqual(paginas.cortarPagina([1, 2]), { itens: [1, 2], temMais: false });
 });
