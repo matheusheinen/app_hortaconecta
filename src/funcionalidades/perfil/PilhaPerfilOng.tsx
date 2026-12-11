@@ -17,6 +17,7 @@ import { TelaSecaoIdentidadeOng } from './telas/TelaSecaoIdentidadeOng';
 import { TelaSecaoInstitucionalOng } from './telas/TelaSecaoInstitucionalOng';
 import { TelaSecaoRecebimentoOng } from './telas/TelaSecaoRecebimentoOng';
 import { TelaSecaoWhatsappOng } from './telas/TelaSecaoWhatsappOng';
+import { TelaPedidosExclusao } from './telas/TelaPedidosExclusao';
 
 export type ParametrosPerfilOng = {
   hub: undefined;
@@ -25,6 +26,7 @@ export type ParametrosPerfilOng = {
   institucional: undefined;
   whatsapp: undefined;
   recebimento: undefined;
+  exclusoes: undefined;
 };
 
 const Pilha = createNativeStackNavigator<ParametrosPerfilOng>();
@@ -77,7 +79,12 @@ export function PilhaPerfilOng() {
       <Pilha.Navigator screenOptions={{ headerShown: false }}>
         <Pilha.Screen name="hub">
           {({ navigation }) => (
-            <TelaHubPerfilOng nome={nome} sair={sair} abrir={secao => navigation.navigate(secao)} />
+            <TelaHubPerfilOng
+              nome={nome}
+              sair={sair}
+              abrir={secao => navigation.navigate(secao)}
+              abrirExclusoes={() => navigation.navigate('exclusoes')}
+            />
           )}
         </Pilha.Screen>
         <Pilha.Screen name="identidade">
@@ -94,6 +101,9 @@ export function PilhaPerfilOng() {
         </Pilha.Screen>
         <Pilha.Screen name="recebimento">
           {({ navigation }) => <TelaSecaoRecebimentoOng voltar={() => navigation.goBack()} />}
+        </Pilha.Screen>
+        <Pilha.Screen name="exclusoes">
+          {({ navigation }) => <TelaPedidosExclusao voltar={() => navigation.goBack()} />}
         </Pilha.Screen>
       </Pilha.Navigator>
     </ProvedorPerfilOng>

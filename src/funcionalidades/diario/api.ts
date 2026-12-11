@@ -1,7 +1,12 @@
 import { supabase } from '@/servicos/supabase';
 import { validarResposta } from '@/compartilhado/esquemas';
-import type { AutorPublicacao, Publicacao } from './tipos';
-import { esquemaAutoresPublicacao, esquemaListaPublicacoes, esquemaPublicacao } from './esquemas';
+import type { AtividadeVinculavel, AutorPublicacao, Publicacao, TextoDiario } from './tipos';
+import {
+  esquemaAutoresPublicacao,
+  esquemaListaPublicacoes,
+  esquemaPublicacao,
+  esquemaTextosDiario,
+} from './esquemas';
 import { salvarDiarioComImagem, validarMenores, validarPublicacao } from './regras';
 export const BUCKET_DIARIO = 'diario-imagens';
 export async function listarDiario(): Promise<Publicacao[]> {
@@ -43,6 +48,81 @@ export async function listarDiarioPagina(
     temMais: lista.length > TAMANHO_PAGINA_DIARIO,
   };
 }
+/**
+ * As publicações mais recentes visíveis ao usuário, para o resumo do Início (RNF0005).
+ * Pede poucas: a RLS já esconde as ocultas de quem não é gestão.
+ */
+export async function ultimasPublicacoes(limite = 5): Promise<Publicacao[]> {
+  const { data, error } = await supabase.rpc('diario_listar_pagina', {
+    p_antes_data: null,
+    p_antes_id: null,
+    p_limite: limite,
+  });
+  if (error) throw error;
+  return validarResposta(
+    esquemaListaPublicacoes,
+    data,
+    'Não foi possível carregar as publicações.',
+  );
+}
+
+/** Uma página só com os textos publicados, para o convidado (UC02). Mesmo cursor do feed. */
+export async function listarTextosDiario(
+  antes: { data: string; id: number } | null,
+): Promise<{ itens: TextoDiario[]; temMais: boolean }> {
+  const { data, error } = await supabase.rpc('diario_listar_textos', {
+    p_antes_data: antes?.data ?? null,
+    p_antes_id: antes?.id ?? null,
+    p_limite: TAMANHO_PAGINA_DIARIO + 1,
+  });
+  if (error) throw error;
+  const lista = validarResposta(
+    esquemaTextosDiario,
+    data,
+    'Não foi possível carregar as publicações.',
+  );
+  return {
+    itens: lista.slice(0, TAMANHO_PAGINA_DIARIO),
+    temMais: lista.length > TAMANHO_PAGINA_DIARIO,
+  };
+}
+
+/**
+ * Atividades que a gestão pode vincular a uma publicação: as não arquivadas, das mais
+ * recentes para as mais antigas, e a já vinculada, mesmo que tenha sido arquivada.
+ */
+export async function listarAtividadesVinculaveis(
+  vinculada: number | null,
+): Promise<AtividadeVinculavel[]> {
+  const { data, error } = await supabase
+    .from('atividades')
+    .select('id, titulo, data_hora_prevista')
+    .is('arquivada_em', null)
+    .order('data_hora_prevista', { ascending: false })
+    .limit(30);
+  if (error) throw error;
+  const lista = data ?? [];
+  if (vinculada === null || lista.some(a => a.id === vinculada)) return lista;
+  const extra = await supabase
+    .from('atividades')
+    .select('id, titulo, data_hora_prevista')
+    .eq('id', vinculada)
+    .maybeSingle();
+  if (extra.error) throw extra.error;
+  return extra.data ? [extra.data, ...lista] : lista;
+}
+
+/** Título da atividade vinculada, ou null se ela não estiver visível. */
+export async function tituloAtividade(id: number): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('atividades')
+    .select('titulo')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.titulo ?? null;
+}
+
 export async function detalheDiario(id: number): Promise<Publicacao> {
   const { data, error } = await supabase.rpc('diario_detalhe', { p_id: id });
   if (error) throw error;
@@ -84,6 +164,7 @@ export async function salvarDiario(dados: {
   base64: string | null;
   comMenores: boolean;
   autorizacao: boolean;
+  atividade: number | null;
 }): Promise<number> {
   validarPublicacao(dados.titulo, dados.texto);
   const temImagem = dados.base64 !== null || dados.imagem !== null;
@@ -115,6 +196,7 @@ export async function salvarDiario(dados: {
         p_imagem: caminho,
         p_imagem_com_menores: caminho !== null && dados.comMenores,
         p_autorizacao_responsaveis: caminho !== null && dados.comMenores && dados.autorizacao,
+        p_atividade: dados.atividade,
       });
       if (error) throw error;
       if (data === null)
@@ -149,8 +231,15 @@ export async function excluirDiario(id: number, revisao: number) {
     /* arquivo fica sem vínculo */
   }
 }
+/**
+ * Validade do link assinado da imagem (bucket privado). Cobre a rolagem de um feed
+ * paginado; se vencer mesmo assim, `ImagemDiario` pede um link novo uma vez.
+ */
+export const VALIDADE_URL_DIARIO = 600;
 export async function urlImagemDiario(caminho: string) {
-  const { data, error } = await supabase.storage.from(BUCKET_DIARIO).createSignedUrl(caminho, 60);
+  const { data, error } = await supabase.storage
+    .from(BUCKET_DIARIO)
+    .createSignedUrl(caminho, VALIDADE_URL_DIARIO);
   if (error) throw error;
   if (!data?.signedUrl) throw new Error('Imagem indisponível.');
   return data.signedUrl;

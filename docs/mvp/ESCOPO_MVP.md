@@ -24,17 +24,18 @@ adicionados.
 | Perfil do voluntário | Hub em seções: dados pessoais, cadastro, endereço com ViaCEP, disponibilidade e habilidades; elegibilidade calculada pelo banco | RF0002, RF0003 | B06–B09, B31 | [VOLUNTARIADO.md](VOLUNTARIADO.md) |
 | Tarefas e candidatura | Publicação pela gestão com áreas, lista e detalhe, candidatura com vagas, "Minhas candidaturas" | RF0004, RF0005 | B10–B14 | [VOLUNTARIADO.md](VOLUNTARIADO.md) |
 | Triagem e presença | Aprovação/recusa com motivo; check-in por QR | RF0007 | B16, B17 | [VOLUNTARIADO.md](VOLUNTARIADO.md) |
-| Histórico | Participações com carga **prevista** registrada no check-in | RF0008 | B33 | [VOLUNTARIADO.md](VOLUNTARIADO.md) |
-| Contato | WhatsApp da instituição no detalhe da atividade e da meta | RF0009 | B18 | Abaixo |
-| Contribuições (apadrinhamento) | Metas em dinheiro (PIX) e de materiais; voluntário informa a doação e a gestão confere, ou a gestão registra o que recebeu | RF0010, RF0011, RF0012, RNF0004 | B19–B24, B34 | [CONTRIBUICOES.md](CONTRIBUICOES.md) |
-| Diário de Transparência | Publicações com revisão e imagens privadas | RF0013, RNF0003 | B25, B26 | [DIARIO.md](DIARIO.md) |
-| Dados da instituição | Perfil da gestão em seções (conta, institucional, WhatsApp, PIX); textos e contatos de `configuracao_instituicao` | RF0015, RNF0008 | B28, B30 | Abaixo |
+| Histórico | Participações com carga **prevista** registrada no check-in e mensagem de impacto | RF0008 | B32 | [VOLUNTARIADO.md](VOLUNTARIADO.md) |
+| Contato e compartilhamento | WhatsApp da instituição no detalhe da atividade e da meta; botão "Compartilhar" em metas abertas e publicações | RF0009 | B18 | Abaixo |
+| Contribuições (apadrinhamento) | Metas em dinheiro (PIX) e de materiais; voluntário informa a doação e a gestão confere, ou a gestão registra o que recebeu | RF0010, RF0011, RF0012, RNF0004 | B19–B24, B33 | [CONTRIBUICOES.md](CONTRIBUICOES.md) |
+| Diário de Transparência | Publicações com revisão, feed paginado, autoria, imagens privadas comprimidas no aparelho e declaração de autorização para imagens com menores | RF0013, RNF0003, RNF0005 | B25–B27 | [DIARIO.md](DIARIO.md) |
+| Dados da instituição | Perfil da gestão em seções (nome e logotipo, conta, institucional, WhatsApp, PIX); textos e contatos de `configuracao_instituicao` | RF0015, RNF0008 | B28, B30 | Abaixo |
 | Sugestões no Início | Tarefas que cabem na disponibilidade e nas áreas do voluntário | RF0005 | — | Abaixo |
+| Dados pessoais (LGPD) | Voluntário pede a exclusão dos seus dados no perfil | RNF0004 | B34 | [DOCUMENTACAO.md](../../DOCUMENTACAO.md#regras-de-negócio) |
 
 ## Funcionalidades trazidas do redesenho
 
-Adaptadas ao contrato atual do banco. Só o PIX da instituição depende de migration
-nova (ver Pendências).
+Adaptadas ao contrato atual do banco. Só o PIX da instituição dependia de migration
+nova (`20261005150000_contribuicoes_metas_pix.sql`, aplicada em 23/10/2026).
 
 - **Perfil em seções.** Voluntário: dados pessoais, cadastro, endereço,
   disponibilidade e habilidades. Cada seção envia só suas chaves para
@@ -75,20 +76,24 @@ check-in. Sem certificados, o indicador leva ao histórico de participação.
 O tipo legado `OFICINA_AUTORAL` em `atividades` continua no banco e ainda pode
 aparecer no Início, com o rótulo "Oficina", caso exista uma atividade desse tipo.
 
-## Pendências do MVP (05/10/2026)
+## Pendências do MVP (atualizado em 09/12/2026)
+
+As pendências de 05/10/2026 (reconciliação do PIX, comprovante, compressão de imagens, imagens
+de menores, parametrização, compartilhamento, foto, histórico, notificações no app e política
+de `contribuicoes`) foram resolvidas e integradas à `main`. O que continua em aberto:
 
 | Pendência | Backlog | Detalhe |
 | --- | --- | --- |
-| Aplicar a reconciliação `20261005150000_contribuicoes_metas_pix.sql` | B21, B30 | Move o PIX para `configuracao_instituicao`, exige meta aberta para o voluntário e exclui as tabelas de materiais. Depois, regenerar `database.types.ts` e remover o bloco `ColunasPix`. Ver [CONTRIBUICOES.md](CONTRIBUICOES.md). |
-| Upload de comprovante | B22 | Código pronto: anexo opcional (JPEG, PNG ou WebP, até 5 MiB) em bucket privado `comprovantes`, visto pela gestão na fila de conferência. Migration `20261023170000_comprovantes_storage.sql` aplicada em 23/10/2026. |
-| Compressão local de imagens | B27 (RNF0005) | `expo-image-manipulator` ainda não está instalado; o Diário envia a imagem com `quality: 0.8`, sem redimensionar. |
-| Restrição de imagens de menores | B26 (RNF0003) | O feed mostra só publicações PUBLICADA; não há regra específica para imagens de crianças e adolescentes. |
-| Parametrização da instituição | B28 (RF0015) | Não há tela para editar nome, textos, cores e logo de `configuracao_instituicao`; só WhatsApp e PIX pelo perfil da gestão. |
-| Compartilhamento | B18 (RF0009) | WhatsApp pronto; compartilhamento de conteúdo não implementado. |
-| Foto do usuário | B31 (RF0002) | Implementada e com reconciliação aplicada em 21/10; funções e permissões verificadas. Homologação de seleção/envio em aparelho pendente. Ver [FOTO_PERFIL.md](FOTO_PERFIL.md). |
-| Histórico e mensagem de impacto | B32 (RF0008) | Pronto: histórico com total de horas previstas acumuladas e mensagem de impacto no check-in e em cada participação (texto fixo no app, sem migration). |
-| Apresentação da instituição | B32 (RF0016) | Não implementada. |
-| Notificações | B29 (RF0014) | Notificações dentro do app: tabela `notificacoes` (RLS), gatilhos nos fluxos de voluntariado e contribuições, sino no Início e aviso do sistema com o app aberto, em tempo real pelo Supabase Realtime. Cada notificação leva ao lugar certo (gestão: lista de candidatos ou fila de conferência; voluntário: atividade ou Minhas contribuições) e o Voltar retorna à lista de notificações. Migration `20261026130000_notificacoes.sql` **aplicada em 26/10/2026** (5 gatilhos e Realtime conferidos); `20261026140000_notificacoes_cancelamento_pendentes.sql` (atividade cancelada avisa também candidatura pendente) **aplicada em 26/10/2026**. Push com o app fechado (01/11/2026): fila de entregas por canal, preferências no Perfil e Edge Functions `notificacoes-despachar`/`notificacoes-recibos` com Expo Push, em `20261101120000_notificacoes_entregues.sql`, **não aplicada**. Falta aplicar com `dispositivos_push`, fazer o deploy, configurar o FCM e ligar `EXPO_PUBLIC_PUSH_REMOTO`. E-mail e WhatsApp têm a estrutura pronta, mas os canais estão desligados. Ver [NOTIFICACOES.md](NOTIFICACOES.md). |
-| Homologação | — | Android, login/JWT reais, Storage real, concorrência entre conexões independentes. |
-| Dependências | — | `npm audit` aponta 30 vulnerabilidades (19 altas), ainda não avaliadas. |
-| Política de `contribuicoes` | B23 (RNF0007) | A gestão pode alterar a quantidade de uma contribuição já aprovada (policy de UPDATE herdada). Avaliar se deve ser travado. |
+| Homologação | — | Android, login/JWT reais, Storage real (foto, comprovante, Diário), check-in por QR e concorrência entre aparelhos. |
+| Push com o app fechado | B29 (RF0014) | Servidor no ar desde 02/11/2026; falta o teste em Android real com o development build. E-mail e WhatsApp: só estrutura. Ver [NOTIFICACOES.md](NOTIFICACOES.md). |
+| Parametrização completa | B28 (RF0015, RNF0008) | Nome e logotipo são editados pelo app. Cores, chamada, "sobre", site e demais contatos continuam direto no banco, e `cor_primaria`/`cor_acento` ainda não são lidas pelo app: evolução futura, por decisão de 09/12/2026. |
+| Pedidos de exclusão | B34 | Tela da gestão com anonimização pronta em 09/12/2026 (`20261209130000_exclusao_dados.sql`), aplicada em 10/12/2026. Falta testar em aparelho. |
+| Auditoria de contribuições | RNF0007 | Corrigida em `20261209120000_contribuicoes_auditoria.sql` (sem exclusão de contribuição conferida; horários do servidor). Aplicada em 10/12/2026. |
+| Lacunas de 10/12/2026 | RF0013, RNF0005, RNF0007, UC02 | Comprovante comprimido no aparelho, listas paginadas, campos de auditoria, vínculo do Diário com atividade e Diário do convidado só com textos. As reconciliações `20261210120000` e `20261210130000` foram aplicadas em 10/12/2026; falta testar em aparelho. |
+| Distribuição | — | Sem Google Play (decisão de 10/12/2026, custo); APK `preview` pela conta de distribuição limitada do Android Developer Console, com as variáveis `EXPO_PUBLIC_*` no EAS. Ver [EXECUTAR_APP.md](../EXECUTAR_APP.md#apk-para-distribuição-perfil-preview). |
+| Contas de convidado | — | Limpeza diária de contas anônimas sem uso há 7 dias pronta em `20261209140000_convidados_limpeza.sql`, aplicada em 10/12/2026. |
+| Áreas da atividade | — | As policies de `atividade_habilidades` (migration `20260927230000_areas_da_atividade`, que não estava no repositório) foram versionadas em `20261209150000_atividade_habilidades_policies.sql`, sem efeito no remoto atual. |
+| Apresentação da instituição | — | Não será feita no app: a instituição já tem site próprio (decisão de 09/12/2026). |
+| Proposta de oficina autoral | B15 (RF0006) | Código pronto e oculto; a equipe decide na Sprint final se entra. |
+
+Lista completa e atualizada em [DOCUMENTACAO.md](../../DOCUMENTACAO.md#pendências-conhecidas).

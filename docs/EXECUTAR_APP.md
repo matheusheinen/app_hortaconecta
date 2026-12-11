@@ -42,7 +42,10 @@ Escolha o comando conforme a conexão do aparelho:
 npm.cmd run start:lan
 ```
 
-Abra o Expo Go compatível com o SDK 58 no celular e leia o QR code do terminal. Se o Wi-Fi bloquear a comunicação entre dispositivos, use o comando Cloudflare abaixo. LAN e localhost são opções oficiais da [Expo CLI](https://docs.expo.dev/more/expo-cli/#server-url).
+Abra o Expo Go compatível com o SDK 58 no celular e leia o QR code do terminal. Como o projeto
+tem o `expo-dev-client` instalado, o Expo pode iniciar no modo development build: se o terminal
+mostrar "Using development build", pressione **s** para trocar para o Expo Go antes de ler o QR code
+(ou rode `npm.cmd run start:lan -- --go`). O comando Cloudflare abaixo já inicia no modo Expo Go. Se o Wi-Fi bloquear a comunicação entre dispositivos, use o comando Cloudflare abaixo. LAN e localhost são opções oficiais da [Expo CLI](https://docs.expo.dev/more/expo-cli/#server-url).
 
 ## Conectar pela internet com Cloudflare
 
@@ -93,6 +96,33 @@ $env:EAS_NO_VCS=1; npx eas-cli build --profile development --platform android
 - Sem git, o EAS respeita o `.gitignore` e o `.env` não vai junto. Isso não importa no development
   build, porque o JavaScript vem do Metro local, que lê o `.env`.
 - Configuração do push (Firebase, Vault, Edge Functions): [NOTIFICACOES.md](mvp/NOTIFICACOES.md).
+
+## APK para distribuição (perfil `preview`)
+
+A equipe decidiu em 10/12/2026 **não publicar na Google Play** por causa do custo da conta. O APK
+do perfil `preview` é distribuído pela conta gratuita de **distribuição limitada** do Android
+Developer Console, que instala o app num número limitado de aparelhos convidados por link. Desde
+30/09/2026 o Brasil exige desenvolvedor verificado para instalar APK em aparelhos Android
+certificados, e essa conta cumpre a exigência.
+
+Antes do build:
+
+1. Aplicar no Supabase as reconciliações pendentes (ver
+   [README da reconciliação](../supabase/reconciliacao/README.md)) e conferir com
+   [VERIFICAR_RECONCILIACOES.sql](reconciliacao/VERIFICAR_RECONCILIACOES.sql).
+2. Cadastrar as variáveis no ambiente `preview` do EAS. **Sem git, o `.env` não vai para o
+   servidor de build**, e, ao contrário do development build, o APK `preview` embute o JavaScript:
+   sem as variáveis, o app abre sem conseguir falar com o Supabase.
+
+```powershell
+npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext
+npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_KEY --value <chave publishable> --visibility plaintext
+npx eas-cli env:create --environment preview --name EXPO_PUBLIC_PUSH_REMOTO --value true --visibility plaintext
+$env:EAS_NO_VCS=1; npx eas-cli build --profile preview --platform android
+```
+
+Use só a chave **publishable** (a mesma do `.env`); a chave de serviço nunca vai para o app. Os
+valores ficam no `.env` local e em `npx eas-cli env:list --environment preview`.
 
 ## Quando o túnel Ngrok falhar
 

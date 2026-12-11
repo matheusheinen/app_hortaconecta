@@ -5,7 +5,7 @@ import { TelaFluxo } from '@/compartilhado/componentes/TelaFluxo';
 import { useConsulta } from '@/compartilhado/hooks/useConsulta';
 import { mensagemErro } from '@/compartilhado/utils/erros';
 import { tipo } from '@/compartilhado/tema';
-import { detalheDiario, salvarDiario } from '../api';
+import { detalheDiario, listarAtividadesVinculaveis, salvarDiario } from '../api';
 import { selecionarImagemDiario } from '../imagemDiario';
 import type { Publicacao } from '../tipos';
 import { ImagemDiario } from '../componentes/ImagemDiario';
@@ -52,6 +52,7 @@ function Formulario({
   const [foto, setFoto] = useState<{ uri: string; base64: string } | null>(null);
   const [comMenores, setComMenores] = useState(p?.imagem_com_menores ?? false);
   const [autorizacao, setAutorizacao] = useState(p?.autorizacao_responsaveis ?? false);
+  const [atividade, setAtividade] = useState<number | null>(p?.atividade_id ?? null);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const trava = useRef(false),
@@ -104,6 +105,7 @@ function Formulario({
         base64: foto?.base64 ?? null,
         comMenores,
         autorizacao,
+        atividade,
       });
       if (montado.current) voltar();
     } catch (f) {
@@ -142,6 +144,7 @@ function Formulario({
         editable={!ocupado}
         style={{ minHeight: 160, textAlignVertical: 'top' }}
       />
+      <SeletorAtividade valor={atividade} aoMudar={setAtividade} desabilitado={ocupado} />
       <Text style={tipo.apoio}>
         Imagem opcional. Ela é reduzida e comprimida no aparelho antes do envio. Publique registros
         institucionais das atividades.
@@ -228,6 +231,86 @@ function Formulario({
           void salvar();
         }}
       />
+    </>
+  );
+}
+
+/** Vínculo opcional da publicação com uma atividade (RF0013). */
+function SeletorAtividade({
+  valor,
+  aoMudar,
+  desabilitado,
+}: {
+  valor: number | null;
+  aoMudar: (id: number | null) => void;
+  desabilitado: boolean;
+}) {
+  const [aberto, setAberto] = useState(false);
+  // A lista inclui a atividade já vinculada; não recarrega a cada escolha.
+  const [inicial] = useState(valor);
+  const { dados, erro, carregando, carregar } = useConsulta(
+    useCallback(() => listarAtividadesVinculaveis(inicial), [inicial]),
+  );
+  const escolhida = dados?.find(a => a.id === valor);
+  const rotulo = (a: { titulo: string; data_hora_prevista: string }) =>
+    `${a.titulo} · ${new Date(a.data_hora_prevista).toLocaleDateString('pt-BR')}`;
+  return (
+    <>
+      <Text style={tipo.corpo}>
+        Atividade relacionada:{' '}
+        {valor === null
+          ? 'nenhuma'
+          : escolhida
+            ? rotulo(escolhida)
+            : carregando
+              ? '…'
+              : 'indisponível'}
+      </Text>
+      {erro ? (
+        <>
+          <Aviso mensagem={erro} />
+          <Botao
+            titulo="Tentar carregar as atividades de novo"
+            variante="contorno"
+            onPress={() => {
+              void carregar();
+            }}
+          />
+        </>
+      ) : (
+        <Botao
+          titulo={aberto ? 'Fechar lista de atividades' : 'Escolher atividade (opcional)'}
+          variante="contorno"
+          desabilitado={desabilitado || carregando}
+          onPress={() => setAberto(!aberto)}
+        />
+      )}
+      {aberto && dados ? (
+        <>
+          <OpcaoMarcavel
+            rotulo="Nenhuma atividade"
+            ativa={valor === null}
+            onPress={() => {
+              aoMudar(null);
+              setAberto(false);
+            }}
+          />
+          {dados.map(a => (
+            <OpcaoMarcavel
+              key={a.id}
+              rotulo={rotulo(a)}
+              ativa={valor === a.id}
+              onPress={() => {
+                aoMudar(a.id);
+                setAberto(false);
+              }}
+            />
+          ))}
+          {dados.length === 0 ? (
+            <Text style={tipo.apoio}>Nenhuma atividade cadastrada.</Text>
+          ) : null}
+        </>
+      ) : null}
     </>
   );
 }

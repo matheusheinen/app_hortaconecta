@@ -4,6 +4,25 @@
  * envio. SVG fica de fora de propósito: é código, não imagem.
  */
 export const LIMITE_COMPROVANTE = 5 * 1024 * 1024;
+/**
+ * Maior lado do comprovante depois da redução no aparelho (RNF0005). Comprovantes costumam
+ * ser capturas de tela altas e com texto miúdo, por isso o limite é maior que o do Diário.
+ */
+export const LADO_MAXIMO_COMPROVANTE = 2000;
+/** Qualidade do JPEG gerado no aparelho (0 a 1); alta para manter o texto legível. */
+export const QUALIDADE_COMPROVANTE = 0.85;
+
+/** Mantém a proporção e reduz o maior lado a LADO_MAXIMO_COMPROVANTE, sem ampliar. */
+export function dimensoesComprovante(largura: number, altura: number) {
+  if (!(largura > 0) || !(altura > 0)) {
+    throw new Error('Não foi possível ler a imagem selecionada. Escolha outra foto.');
+  }
+  const escala = Math.min(1, LADO_MAXIMO_COMPROVANTE / Math.max(largura, altura));
+  return {
+    width: Math.max(1, Math.round(largura * escala)),
+    height: Math.max(1, Math.round(altura * escala)),
+  };
+}
 
 export type ExtensaoComprovante = 'jpg' | 'png' | 'webp';
 export type ImagemComprovante = {

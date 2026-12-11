@@ -4,7 +4,8 @@ import { Text } from 'react-native';
 import { Botao } from '@/compartilhado/componentes/Ui';
 import { TelaFluxo } from '@/compartilhado/componentes/TelaFluxo';
 import { useAcao } from '@/compartilhado/hooks/useAcao';
-import { useConsulta } from '@/compartilhado/hooks/useConsulta';
+import { useListaPaginada } from '@/compartilhado/hooks/useListaPaginada';
+import { BotaoVerMais } from '@/compartilhado/componentes/BotaoVerMais';
 import { tipo } from '@/compartilhado/tema';
 import { listarPendentes } from '../api';
 import { useConferencia } from '../useConferencia';
@@ -19,7 +20,15 @@ export function TelaFilaConferencia({
   abrirMeta: (id: number) => void;
 }) {
   const { usuarioId } = useSessaoAtual();
-  const { dados, erro, carregando, carregar } = useConsulta(listarPendentes);
+  const {
+    itens: dados,
+    temMais,
+    erro,
+    carregando,
+    carregandoMais,
+    carregar,
+    carregarMais,
+  } = useListaPaginada(listarPendentes);
   const acao = useAcao();
   const conferir = useConferencia(acao, usuarioId, carregar);
   return (
@@ -63,6 +72,11 @@ export function TelaFilaConferencia({
           ) : null}
         </React.Fragment>
       ))}
+      <BotaoVerMais
+        temMais={temMais}
+        carregando={carregandoMais}
+        onPress={() => void carregarMais()}
+      />
     </TelaFluxo>
   );
 }

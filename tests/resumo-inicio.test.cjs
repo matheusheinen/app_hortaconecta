@@ -23,6 +23,7 @@ const regras = compilar('src/funcionalidades/inicio/regras.ts', {
   '@/compartilhado/utils/datas': compilar('src/compartilhado/utils/datas.ts'),
 });
 
+const chamadas = { metas: [], diario: [] };
 function carregar(respostas = {}) {
   const consulta = {
     limite: null,
@@ -67,8 +68,19 @@ function carregar(respostas = {}) {
       },
     },
     '@/funcionalidades/voluntariado/api': { carregarMinhasInscricoes: async () => [] },
-    '@/funcionalidades/metas/api': { listarMetas: async () => [] },
-    '@/funcionalidades/diario/api': { listarDiario: async () => [] },
+    '@/funcionalidades/metas/api': {
+      listarMetasEmDestaque: async (...args) => {
+        chamadas.metas.push(args);
+        return [];
+      },
+    },
+    '@/funcionalidades/diario/api': {
+      ultimasPublicacoes: async (...args) => {
+        chamadas.diario.push(args);
+        return [];
+      },
+    },
+    '@/compartilhado/utils/datas': compilar('src/compartilhado/utils/datas.ts'),
     './regras': regras,
   };
   return compilar('src/funcionalidades/inicio/api.ts', dependencias);
@@ -215,4 +227,13 @@ test('Início: atividades lotadas não escondem a próxima oportunidade com vaga
     resumo.destaques.map(({ atividade, vagasDisponiveis }) => [atividade.id, vagasDisponiveis]),
     [[14, 2]],
   );
+});
+
+test('Início (RNF0005): pede só as metas em destaque e as últimas publicações', async () => {
+  chamadas.metas.length = 0;
+  chamadas.diario.length = 0;
+  await carregar().carregarResumoInicio();
+  assert.equal(chamadas.metas.length, 1);
+  assert.match(chamadas.metas[0][0], /^\d{4}-\d{2}-\d{2}$/, 'filtra pelo prazo de hoje');
+  assert.deepEqual(chamadas.diario, [[]], 'usa o limite padrão, sem baixar o Diário inteiro');
 });

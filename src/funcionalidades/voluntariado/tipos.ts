@@ -25,7 +25,8 @@ export const rotuloStatusAtividade: Record<StatusAtividade, string> = {
   RECUSADA: 'Recusada',
 };
 
-export type Inscricao = Tables<'inscricoes_atividades'>;
+// Campos de auditoria (RNF0007) ficam de fora: o app não os usa.
+export type Inscricao = Omit<Tables<'inscricoes_atividades'>, 'criado_em' | 'atualizado_em'>;
 
 export type DetalheAtividade = {
   atividade: Atividade & { local?: string | null };

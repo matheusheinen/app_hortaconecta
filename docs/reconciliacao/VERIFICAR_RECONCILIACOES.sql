@@ -41,6 +41,28 @@ SELECT arquivo, aplicada FROM (VALUES
    AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
                AND table_name = 'diario_transparencia' AND column_name = 'imagem_com_menores')),
   (16, '20261108130000_diario_paginacao.sql (RF0013, PR #24)',
-   to_regprocedure('public.diario_listar_pagina(timestamptz,bigint,integer)') IS NOT NULL)
+   to_regprocedure('public.diario_listar_pagina(timestamptz,bigint,integer)') IS NOT NULL),
+  (17, '20261109131130_diario_autores_publicacao.sql',
+   to_regprocedure('public.diario_autores(uuid[])') IS NOT NULL),
+  (18, '20261209120000_contribuicoes_auditoria.sql (RNF0007)',
+   EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_contribuicoes_carimbo'
+           AND tgrelid = 'public.contribuicoes'::regclass AND NOT tgisinternal)
+   AND EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'contribuicoes'
+               AND policyname = 'contribuicoes_conferida_sem_delete')),
+  (19, '20261209130000_exclusao_dados.sql (B34)',
+   to_regprocedure('public.gestao_anonimizar_usuario(uuid)') IS NOT NULL),
+  (20, '20261209140000_convidados_limpeza.sql',
+   to_regprocedure('voluntariado_privado.limpar_convidados(integer)') IS NOT NULL
+   AND EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'convidados-limpeza')),
+  (21, '20261209150000_atividade_habilidades_policies.sql',
+   (SELECT count(*) FROM pg_policies WHERE schemaname = 'public'
+     AND tablename = 'atividade_habilidades') >= 3),
+  (22, '20261210120000_auditoria_registros.sql (RNF0007)',
+   to_regprocedure('voluntariado_privado.auditoria_carimbo()') IS NOT NULL
+   AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+               AND table_name = 'contribuicoes' AND column_name = 'criado_em')),
+  (23, '20261210130000_diario_atividade_textos.sql (RF0013, UC02)',
+   to_regprocedure('public.diario_listar_textos(timestamptz,bigint,integer)') IS NOT NULL
+   AND to_regprocedure('public.diario_salvar_revisao(bigint,text,text,text,text,integer,boolean,boolean,bigint)') IS NOT NULL)
 ) AS v(ordem, arquivo, aplicada)
 ORDER BY ordem;

@@ -19,6 +19,7 @@ export function PainelGestaoMeta({
   registrar,
   conferir,
   mudarStatus,
+  rodapeHistorico,
 }: {
   meta: Meta;
   contribuicoes: ContribuicaoComDoador[];
@@ -27,6 +28,8 @@ export function PainelGestaoMeta({
   registrar: () => void;
   conferir: (c: ContribuicaoComDoador, aprovada: boolean, observacao: string) => void;
   mudarStatus: (status: Meta['status'], titulo: string, texto: string) => void;
+  /** "Ver mais" do histórico, quando há outras páginas. */
+  rodapeHistorico?: React.ReactNode;
 }) {
   const pendentes = contribuicoes.filter(c => c.status_validacao === 'PENDENTE');
   const conferidas = contribuicoes.filter(c => c.status_validacao !== 'PENDENTE');
@@ -63,6 +66,7 @@ export function PainelGestaoMeta({
           {c.url_comprovante ? <ComprovanteContribuicao caminho={c.url_comprovante} /> : null}
         </CartaoFluxo>
       ))}
+      {rodapeHistorico}
       <Botao titulo="Editar meta" variante="contorno" onPress={editar} desabilitado={ocupado} />
       {meta.status === 'ABERTA' ? (
         <>

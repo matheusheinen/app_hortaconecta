@@ -3,7 +3,8 @@ import type { Database } from './database.types';
 // Parâmetros que as RPCs aceitam explicitamente como null. O catálogo gerado
 // continua sendo a única fonte das tabelas, funções e demais tipos da API.
 type RpcNulos = {
-  diario_salvar_revisao: 'p_id' | 'p_imagem' | 'p_revisao';
+  diario_salvar_revisao: 'p_id' | 'p_imagem' | 'p_revisao' | 'p_atividade';
+  diario_listar_textos: 'p_antes_data' | 'p_antes_id';
   oficinas_salvar: 'p_id' | 'p_revisao' | 'p_conhecimentos' | 'p_observacoes';
   oficinas_decidir: 'p_observacao';
   voluntariado_decidir: 'p_motivo';
@@ -38,6 +39,7 @@ type NotificacaoLinha = {
   meta_id: number | null;
   lida_em: string | null;
   criado_em: string;
+  atualizado_em: string;
 };
 type TabelaNotificacoes = {
   Row: NotificacaoLinha;

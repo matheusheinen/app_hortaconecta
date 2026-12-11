@@ -25,6 +25,7 @@ export function PainelVoluntarioMeta({
   vencido,
   aoDeclarar,
   minhas,
+  rodapeHistorico,
 }: {
   meta: Meta;
   contribuicoes: ContribuicaoComDoador[];
@@ -32,6 +33,8 @@ export function PainelVoluntarioMeta({
   vencido: boolean;
   aoDeclarar: () => Promise<void>;
   minhas: () => void;
+  /** "Ver mais" das contribuições conferidas, quando há outras páginas. */
+  rodapeHistorico?: React.ReactNode;
 }) {
   const { usuarioId } = useSessaoAtual();
   const { configuracao } = useConfiguracaoInstituicao();
@@ -198,6 +201,7 @@ export function PainelVoluntarioMeta({
           {c.url_comprovante ? <ComprovanteContribuicao caminho={c.url_comprovante} /> : null}
         </CartaoFluxo>
       ))}
+      {rodapeHistorico}
       <Botao titulo="Minhas contribuições" variante="contorno" onPress={minhas} />
     </>
   );

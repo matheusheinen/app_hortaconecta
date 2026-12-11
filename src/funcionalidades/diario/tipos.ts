@@ -13,7 +13,23 @@ export type Publicacao = {
   data_publicacao: string;
   autor_id: string;
   atualizado_em: string;
+  /** Atividade a que a publicação se refere (opcional, RF0013). */
+  atividade_id: number | null;
 };
+
+/** Publicação vista pelo convidado: só o texto, sem imagem nem autor (UC02). */
+export type TextoDiario = {
+  id: number;
+  titulo: string;
+  texto: string | null;
+  data_publicacao: string;
+  atividade_id: number | null;
+  atividade_titulo: string | null;
+  tem_imagem: boolean;
+};
+
+/** Atividade que a gestão pode vincular a uma publicação. */
+export type AtividadeVinculavel = { id: number; titulo: string; data_hora_prevista: string };
 
 /** Identidade mínima exibida na assinatura de uma publicação pública. */
 export type AutorPublicacao = {

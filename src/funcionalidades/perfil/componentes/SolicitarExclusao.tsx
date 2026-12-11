@@ -11,7 +11,7 @@ import { useSessaoAtual } from '@/funcionalidades/autenticacao/ContextoSessao';
 import { carregarSolicitacaoExclusao, solicitarExclusaoConta } from '../apiExclusao';
 
 const descricaoExclusao =
-  'A gestão da instituição será avisada e removerá seus dados pessoais, habilidades e candidaturas. Registros de doações confirmadas podem ser mantidos pelo prazo exigido em lei.';
+  'A gestão da instituição removerá seus dados pessoais, habilidades, candidaturas e o acesso à conta. Presenças confirmadas e doações continuam nos registros da instituição, sem o seu nome.';
 
 /** Cartão "Meus dados" do perfil do voluntário (RNF0004, LGPD). */
 export function SolicitarExclusao() {

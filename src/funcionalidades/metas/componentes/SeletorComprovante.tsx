@@ -1,13 +1,13 @@
 import React from 'react';
 import { Image } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { Botao } from '@/compartilhado/componentes/Ui';
 import { avisar } from '@/compartilhado/utils/confirmar';
 import { mensagemErro } from '@/compartilhado/utils/erros';
+import { selecionarComprovante } from '../imagemComprovante';
 
 export type ComprovanteEscolhido = { uri: string; base64: string };
 
-/** Escolhe a imagem do comprovante (JPEG, PNG ou WebP, até 5 MiB) e mostra a prévia. */
+/** Escolhe a imagem do comprovante, já reduzida no aparelho, e mostra a prévia. */
 export function SeletorComprovante({
   valor,
   aoMudar,
@@ -19,17 +19,8 @@ export function SeletorComprovante({
 }) {
   async function escolher() {
     try {
-      const resultado = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: 0.8,
-        base64: true,
-        exif: false,
-        allowsMultipleSelection: false,
-      });
-      if (resultado.canceled) return;
-      const asset = resultado.assets[0];
-      if (!asset.base64) throw new Error('Não foi possível ler a imagem. Escolha outra foto.');
-      aoMudar({ uri: asset.uri, base64: asset.base64 });
+      const imagem = await selecionarComprovante();
+      if (imagem) aoMudar(imagem);
     } catch (falha) {
       avisar('Comprovante', mensagemErro(falha));
     }

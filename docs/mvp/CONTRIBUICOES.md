@@ -7,9 +7,13 @@ foi evoluído no redesenho (27–29/09). As tabelas de solicitações de materia
 criadas em 24/09 duplicavam esse papel e são removidas (ver Histórico, abaixo).
 
 **Requisitos e backlog ([DOCUMENTACAO.md](../../DOCUMENTACAO.md)):** RF0010 (B19, B20), RF0011
-(B21, B22, B34), RF0012 (B23, B24), RF0015 (PIX no perfil da gestão, B30) e RNF0004.
-Na branch `integracao/mvp` falta o upload de comprovante (B22); o restante aguarda a
-reconciliação pendente e homologação.
+(B21, B22, B33), RF0012 (B23, B24), RF0015 (PIX no perfil da gestão, B30) e RNF0004.
+
+> **Situação em 09/12/2026.** B19–B24, B30 e B33 concluídos e integrados à `main`, com todas as
+> reconciliações aplicadas no remoto (PIX, comprovantes, trigger de arrecadação e trava da
+> conferência). Falta a homologação em Android com Storage real. Auditoria (RNF0007): a
+> reconciliação `20261209120000_contribuicoes_auditoria.sql` impede excluir contribuição conferida
+> e grava `data_envio` e `validado_em` com a hora do servidor; **aplicada em 10/12/2026**.
 
 ## Fluxo
 
@@ -25,6 +29,9 @@ reconciliação pendente e homologação.
   guarda o caminho. O voluntário lê só os próprios, a gestão lê todos, ninguém
   altera, e o dono só apaga arquivo ainda sem contribuição ligada. A gestão também
   pode anexar o comprovante ao registrar uma doação recebida; o doador o enxerga.
+  Desde 10/12/2026 o comprovante é reduzido no aparelho antes do envio (RNF0005): maior lado de
+  até 2000 px, salvo em JPEG com qualidade 0,85 (`metas/imagemComprovante.ts`), alta o bastante
+  para manter legível o texto de capturas de tela.
 - A gestão pode registrar diretamente qualquer doação recebida, em dinheiro ou
   material, desde que o doador seja um voluntário cadastrado. O registro entra
   APROVADA, com `validado_por` e `validado_em` da gestão.
@@ -75,8 +82,10 @@ indisponível e as metas em dinheiro avisam que a chave não foi cadastrada.
 - **Minhas contribuições** (voluntário, B33): lista as contribuições do voluntário
   com a situação da conferência em etiqueta colorida (aguardando, confirmada,
   recusada), a observação do revisor e o comprovante. As abas Todas, Em análise,
-  Confirmadas e Recusadas filtram a lista e mostram a contagem de cada situação
-  (`contarPorSituacao` e `filtrarPorSituacao` em `regras.ts`).
+  Confirmadas e Recusadas filtram no servidor e mostram a contagem de cada situação
+  (`minhasContribuicoesMetas` e `contarMinhasContribuicoes` em `api.ts`). Desde 10/12/2026 a
+  lista, a fila de conferência e o mural de metas carregam 20 itens por vez, com "Ver mais"
+  (RNF0005).
 - Início do voluntário: "Precisamos de" mostra a meta aberta mais recente, ainda
   não atingida e dentro do prazo. O indicador de contribuições conta as APROVADA
   do voluntário.

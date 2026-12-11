@@ -7,7 +7,7 @@ import { cores, espaco, tipo } from '@/compartilhado/tema';
 import { usePaginasDiario } from '../usePaginasDiario';
 import { DataPublicacao } from '../componentes/DataPublicacao';
 import { ImagemDiario } from '../componentes/ImagemDiario';
-import { listarAutoresDiario } from '../api';
+import { listarAutoresDiario, listarDiarioPagina } from '../api';
 import type { AutorPublicacao } from '../tipos';
 import { useConsulta } from '@/compartilhado/hooks/useConsulta';
 
@@ -29,7 +29,7 @@ export const TelaDiario = memoTela(function TelaDiario({
     carregandoMais,
     carregar,
     carregarMais,
-  } = usePaginasDiario();
+  } = usePaginasDiario(listarDiarioPagina);
   const idsAutores = useMemo(
     () => [...new Set((dados ?? []).map(p => p.autor_id))].sort(),
     [dados],

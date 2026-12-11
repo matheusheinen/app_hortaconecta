@@ -130,29 +130,6 @@ export function validarConferencia(aprovada: boolean, observacao: string): strin
 
 export type FiltroContribuicoes = 'TODAS' | StatusValidacao;
 
-/** Contagem por situação de conferência, para as abas de "Minhas contribuições". */
-export function contarPorSituacao(
-  contribuicoes: { status_validacao: StatusValidacao }[],
-): Record<FiltroContribuicoes, number> {
-  const contagem: Record<FiltroContribuicoes, number> = {
-    TODAS: contribuicoes.length,
-    PENDENTE: 0,
-    APROVADA: 0,
-    RECUSADA: 0,
-  };
-  for (const c of contribuicoes) contagem[c.status_validacao] += 1;
-  return contagem;
-}
-
-export function filtrarPorSituacao<T extends { status_validacao: StatusValidacao }>(
-  contribuicoes: T[],
-  filtro: FiltroContribuicoes,
-): T[] {
-  return filtro === 'TODAS'
-    ? contribuicoes
-    : contribuicoes.filter(c => c.status_validacao === filtro);
-}
-
 /** Texto enviado pelo botão "Compartilhar meta" (B18). */
 export function textoCompartilharMeta(
   meta: Pick<
