@@ -45,7 +45,7 @@ Ocultos no app por `src/compartilhado/escopoMvp.ts`; código, testes e banco pre
 
 | Documento | Requisitos | Backlog |
 | --- | --- | --- |
-| [Propostas de oficinas](mvp/OFICINAS.md) | RF0006, parte do RF0007 | B15 (previsto na Sprint 3; a equipe precisa conciliar) |
+| [Propostas de oficinas](mvp/OFICINAS.md) | RF0006, parte do RF0007 | B15, fora desta versão (decisão de 10/12/2026); código oculto |
 | [Certificados](mvp/CERTIFICADOS.md) | Complemento do RF0008 | — |
 
 ## Auditorias e segurança

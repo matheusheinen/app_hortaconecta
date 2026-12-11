@@ -61,7 +61,7 @@ nova (`20261005150000_contribuicoes_metas_pix.sql`, aplicada em 23/10/2026).
 
 | Recurso | Requisitos / backlog | Situação |
 | --- | --- | --- |
-| Propostas de oficinas | RF0006, B15 (e oficinas no B16) | Implementado em 24/09 ([OFICINAS.md](OFICINAS.md)). Oculto no app; código, testes, tabela e RPCs preservados. O cronograma ainda prevê B15 na Sprint 3: a equipe precisa conciliar. |
+| Propostas de oficinas | RF0006, B15 (e oficinas no B16) | Implementado em 24/09 ([OFICINAS.md](OFICINAS.md)). Oculto no app; código, testes, tabela e RPCs preservados. Retirado desta versão em 10/12/2026: a instituição não vai usar no momento. |
 | Certificados de participação | Complemento do RF0008 | Implementado em 24/09 ([CERTIFICADOS.md](CERTIFICADOS.md)). Oculto no app; código, testes, tabela e RPCs preservados. PDF fora de escopo. |
 | Solicitações de materiais (24/09) | — | Removidas: duplicavam metas/contribuições. Ver histórico em [CONTRIBUICOES.md](CONTRIBUICOES.md). |
 
@@ -94,6 +94,6 @@ de `contribuicoes`) foram resolvidas e integradas à `main`. O que continua em a
 | Contas de convidado | — | Limpeza diária de contas anônimas sem uso há 7 dias pronta em `20261209140000_convidados_limpeza.sql`, aplicada em 10/12/2026. |
 | Áreas da atividade | — | As policies de `atividade_habilidades` (migration `20260927230000_areas_da_atividade`, que não estava no repositório) foram versionadas em `20261209150000_atividade_habilidades_policies.sql`, sem efeito no remoto atual. |
 | Apresentação da instituição | — | Não será feita no app: a instituição já tem site próprio (decisão de 09/12/2026). |
-| Proposta de oficina autoral | B15 (RF0006) | Código pronto e oculto; a equipe decide na Sprint final se entra. |
+| Proposta de oficina autoral | B15 (RF0006) | Fora desta versão (decisão de 10/12/2026). Código pronto e oculto; para reativar, ver [OFICINAS.md](OFICINAS.md). |
 
 Lista completa e atualizada em [DOCUMENTACAO.md](../../DOCUMENTACAO.md#pendências-conhecidas).

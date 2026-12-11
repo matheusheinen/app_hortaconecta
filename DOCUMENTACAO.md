@@ -11,7 +11,7 @@ O app resolve três problemas da instituição: captação de voluntários (banc
 ## Estado atual (10/12/2026)
 
 - **Branch principal:** `main`, com os PRs #16 a #25 integrados: push remoto (B29), compressão de imagens (B27), compartilhamento (B18), pedido de exclusão de dados (B34), imagens de menores no Diário (B26), nome e logotipo da instituição (B28), senha mínima de 8 caracteres, Diário paginado e `npm audit fix`. Ninguém commita direto nela; tudo entra por PR (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
-- **Escopo do MVP:** voluntariado, contribuições por metas (dinheiro e materiais) e Diário. Propostas de oficinas e certificados estão implementados, mas **fora do MVP por enquanto**: ocultos no app por `src/compartilhado/escopoMvp.ts`, com código, testes e banco preservados. Referência: [docs/mvp/ESCOPO_MVP.md](docs/mvp/ESCOPO_MVP.md).
+- **Escopo do MVP:** voluntariado, contribuições por metas (dinheiro e materiais) e Diário. Propostas de oficinas e certificados estão implementados, mas **fora do MVP**: ocultos no app por `src/compartilhado/escopoMvp.ts`, com código, testes e banco preservados. Em 10/12/2026 a equipe decidiu que a proposta de oficina (B15, RF0006) **não entra nesta versão**, porque a instituição não vai usá-la no momento. Referência: [docs/mvp/ESCOPO_MVP.md](docs/mvp/ESCOPO_MVP.md).
 - **Supabase (`hnawclapixopwjyrpxpq`):** todas as reconciliações de `supabase/reconciliacao/` estão aplicadas, inclusive as do B23, do B26 e da paginação do Diário (conferido em 07/11/2026 com [docs/reconciliacao/VERIFICAR_RECONCILIACOES.sql](docs/reconciliacao/VERIFICAR_RECONCILIACOES.sql), consulta só de leitura) e a de autoria no Diário (aplicada em 09/11/2026). As quatro criadas em 09/12/2026 — `20261209120000_contribuicoes_auditoria.sql` (RNF0007), `20261209130000_exclusao_dados.sql` (B34), `20261209140000_convidados_limpeza.sql` e `20261209150000_atividade_habilidades_policies.sql` — foram aplicadas pela equipe em 10/12/2026. As duas criadas em 10/12/2026 — `20261210120000_auditoria_registros.sql` (RNF0007) e `20261210130000_diario_atividade_textos.sql` (RF0013 e UC02) — também foram aplicadas pela equipe e conferidas no mesmo dia. Ordem e detalhes no [README da reconciliação](supabase/reconciliacao/README.md).
 - **Lacunas fechadas em 10/12/2026:** a comparação com os requisitos do documento da disciplina apontou cinco itens, todos implementados: compressão do comprovante no aparelho (RNF0005), paginação das listas de atividades, metas, contribuições e fila de conferência (RNF0005), campos de auditoria nas tabelas que não os tinham (RNF0007), vínculo opcional da publicação do Diário com uma atividade (RF0013) e leitura dos textos do Diário pelo convidado, sem imagens (UC02).
 - **Verificação local (10/12/2026):** `npm run typecheck`, `npm run lint` e `npm test` sem erros nem avisos (371 testes).
@@ -138,7 +138,7 @@ Registro único, referente à Horta Comunitária Guaporé. Nome da instituição
 | RF0003 | Controle de Acesso por Perfil |
 | RF0004 | Publicação de Tarefas |
 | RF0005 | Consulta e Candidatura a Tarefas |
-| RF0006 | Proposta de Oficina Autoral |
+| RF0006 | Proposta de Oficina Autoral *(fora desta versão; código oculto)* |
 | RF0007 | Triagem de Candidaturas e Oficinas |
 | RF0008 | Histórico de Participação e Impacto |
 | RF0009 | Contato via WhatsApp e Compartilhamento |
@@ -167,7 +167,7 @@ Registro único, referente à Horta Comunitária Guaporé. Nome da instituição
 
 ## Backlog e situação atual
 
-34 itens, 168 horas estimadas. Situação em 09/12/2026: 32 concluídos (155h), 1 em andamento (10h) e 1 em planejamento (3h). "Concluído" quer dizer integrado à `main` e coberto por testes; a homologação de todo o MVP em Android fica para a Sprint final.
+34 itens, 168 horas estimadas. Situação em 10/12/2026: 32 concluídos (155h), 1 em andamento (10h) e 1 fora do escopo desta versão (B15, 3h). "Concluído" quer dizer integrado à `main` e coberto por testes; a homologação de todo o MVP em Android fica para a Sprint final.
 
 | ID | Funcionalidade | Requisito | Prioridade | Estimativa | Situação |
 | --- | --- | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ Registro único, referente à Horta Comunitária Guaporé. Nome da instituição
 | B12 | Lista e detalhe de tarefas abertas | RF0005 | Alta | 6h | Concluído |
 | B13 | Candidatura com controle de vagas | RF0005 | Alta | 6h | Concluído |
 | B14 | Tela "Minhas candidaturas" com cancelamento | RF0005 | Média | 4h | Concluído |
-| B15 | Proposta de oficina autoral | RF0006 | Média | 3h | Em planejamento (Sprint final). Código pronto e oculto no app (fora do MVP, ver [ESCOPO_MVP.md](docs/mvp/ESCOPO_MVP.md)) |
+| B15 | Proposta de oficina autoral | RF0006 | Média | 3h | Fora do escopo desta versão (decisão de 10/12/2026: a instituição não vai usar no momento). Código pronto e oculto no app (fora do MVP, ver [ESCOPO_MVP.md](docs/mvp/ESCOPO_MVP.md)) |
 | B16 | Triagem de candidatos e oficinas | RF0007 | Média | 9h | Concluído (triagem de oficinas oculta com o B15) |
 | B17 | Confirmação de presença | RF0007 | Média | 2h | Concluído |
 | B18 | Integração com WhatsApp e compartilhamento | RF0009 | Média | 6h | Concluído |
@@ -333,7 +333,7 @@ Decidido **não** adotar por enquanto: Strategy por papel (as diferenças entre 
 Não implementar sem combinar com a equipe:
 
 - *Matching* automático entre habilidades de voluntários e tarefas (escalar ou inscrever alguém sem ação dele). As sugestões do Início são permitidas porque só recomendam.
-- Propostas de oficinas e certificados de participação: implementados, mas ocultos no app até nova decisão (ver [ESCOPO_MVP.md](docs/mvp/ESCOPO_MVP.md))
+- Propostas de oficinas (B15, retirada desta versão em 10/12/2026) e certificados de participação: implementados, mas ocultos no app até nova decisão (ver [ESCOPO_MVP.md](docs/mvp/ESCOPO_MVP.md))
 - Emissão de certificados de horas em PDF (o histórico de horas do RF0008 é apenas consulta em tela)
 - Integração bancária ou PIX dinâmico com conciliação automática
 - Cadastro de múltiplas instituições (a estrutura prevê, o MVP não entrega)
