@@ -1,6 +1,6 @@
 # Executar o HortaConecta no Windows
 
-> Guia de instalação resumido, para Windows, macOS e Linux: [INSTALACAO.md](INSTALACAO.md). Este
+> Guia de instalação para Windows, macOS e Linux: [README](../README.md#guia-de-instalação). Este
 > arquivo traz os detalhes de execução no Windows, túneis, development build e APK.
 
 O projeto usa [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) e Node.js 22.13 ou superior.
