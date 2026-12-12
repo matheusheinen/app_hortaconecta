@@ -44,3 +44,6 @@ yarn-error.*
 # Supabase CLI (cache local, não deve ir pro git)
 supabase/.temp
 supabase/.branches
+
+# Configuração local de assistentes de IA
+.claude/
