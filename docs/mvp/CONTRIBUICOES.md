@@ -6,7 +6,7 @@ de dois tipos, **em dinheiro (PIX)** ou **de materiais**, e **contribuições**
 foi evoluído no redesenho (27–29/09). As tabelas de solicitações de materiais
 criadas em 24/09 duplicavam esse papel e são removidas (ver Histórico, abaixo).
 
-**Requisitos e backlog ([DOCUMENTACAO.md](../../DOCUMENTACAO.md)):** RF0010 (B19, B20), RF0011
+**Requisitos e backlog (documentação da disciplina):** RF0010 (B19, B20), RF0011
 (B21, B22, B33), RF0012 (B23, B24), RF0015 (PIX no perfil da gestão, B30) e RNF0004.
 
 > **Situação em 09/12/2026.** B19–B24, B30 e B33 concluídos e integrados à `main`, com todas as

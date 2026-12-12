@@ -13,4 +13,4 @@ labels: enhancement
 
 ## Requisito ou item do backlog relacionado
 
-<!-- Ex.: RF0010, B20. Ver DOCUMENTACAO.md. -->
+<!-- Ex.: RF0010, B20, conforme a documentação da disciplina. -->

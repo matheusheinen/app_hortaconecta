@@ -41,6 +41,8 @@ Engenharia de Software, 2026/2), orientado pelo prof. Juliano Dertzbacher.
 - [Arquitetura](#arquitetura)
 - [Guia de instalação](#guia-de-instalação)
 - [Testes e qualidade](#testes-e-qualidade)
+- [Permissões de acesso](#permissões-de-acesso)
+- [Como contribuir](#como-contribuir)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Documentação](#documentação)
 - [Equipe](#equipe)
@@ -113,8 +115,8 @@ flowchart LR
   App -. HTTPS .-> CEP["ViaCEP"]
 ```
 
-Detalhes do modelo de dados, das regras de negócio e dos padrões adotados estão em
-[DOCUMENTACAO.md](DOCUMENTACAO.md).
+Requisitos, casos de uso, modelo do banco, backlog e sprints estão na documentação entregue à
+disciplina. Os fluxos de cada funcionalidade e as mudanças no banco estão em [docs/](docs/INDICE.md).
 
 ## Guia de instalação
 
@@ -157,6 +159,45 @@ RPCs, as políticas de RLS e os triggers de verdade; não precisam de internet n
 [CI](.github/workflows/ci.yml) roda formatação, lint, tipos e testes em todo pull request e em todo
 push na `main`.
 
+## Permissões de acesso
+
+| Quem | Acesso |
+| --- | --- |
+| Qualquer pessoa | Leitura: o repositório é público, então dá para clonar, ver o código e abrir issues. |
+| Equipe (Lucas, Matheus e Roberto) | Escrita, como colaboradores: criam branches e abrem pull requests. O dono do repositório é o @matheusheinen. |
+| Professor orientador | Leitura (repositório público); pode ser convidado como colaborador com papel _Read_ ou _Triage_ para comentar em PRs e issues. |
+
+A `main` é protegida no GitHub: toda mudança entra por pull request, com uma aprovação e o CI
+verde, e não aceita push forçado. Localmente, o hook `scripts/git-hooks/pre-push` (ativado pelo
+`npm ci`) recusa push direto na `main`. O [CODEOWNERS](.github/CODEOWNERS) sugere os revisores.
+
+Segredos não ficam no repositório: o `.env` é ignorado pelo Git (o modelo é o
+[.env.example](.env.example)) e a chave `service_role` do Supabase nunca vai para o app.
+
+## Como contribuir
+
+1. Combine com a equipe o item do backlog que vai pegar (ex.: "peguei o B21").
+2. Crie uma branch a partir da `main` atualizada, no formato `tipo/descricao-curta`
+   (`feat/`, `fix/`, `refactor/`, `docs/`, `chore/`), por exemplo `feat/b21-chave-pix`.
+3. Faça commits pequenos, em português, com o mesmo prefixo: `feat: copia a chave PIX no detalhe da meta`.
+4. Antes de abrir o PR, traga a `main` (`git fetch origin && git rebase origin/main`) e rode
+   `npm run format`, `npm run typecheck`, `npm run lint` e `npm test`.
+5. Abra o PR; o modelo de descrição pede o que muda e como testar. Depois da aprovação e do CI
+   verde, o merge é feito com **Squash and merge**.
+
+Convenções principais:
+
+- Antes de escrever código, consulte a documentação versionada do Expo:
+  <https://docs.expo.dev/versions/v58.0.0/>.
+- Tabelas e colunas do banco em português, `snake_case`; textos da interface sempre em português.
+- As telas não importam o Supabase: cada funcionalidade acessa o banco pelo seu `api.ts`, e as regras
+  puras ficam em `regras.ts`, testáveis sem o aparelho. Respostas `jsonb` das RPCs passam por um
+  esquema Zod (`esquemas.ts`).
+- Mudanças no banco remoto vão em um arquivo novo de `supabase/reconciliacao/`, testado em PGlite
+  antes de ser aplicado; as migrations de `supabase/migrations/` são histórico e não devem ser
+  reaplicadas. Toda tabela nova tem política de RLS.
+- Não versionar dados reais (CPF, CNPJ, chave PIX de produção, fotos de crianças e adolescentes).
+
 ## Estrutura do repositório
 
 ```text
@@ -182,11 +223,11 @@ app_hortaconecta/
 | --- | --- |
 | [docs/INSTALACAO.md](docs/INSTALACAO.md) | Guia de instalação e execução |
 | [docs/EXECUTAR_APP.md](docs/EXECUTAR_APP.md) | Detalhes de execução no Windows, túneis, development build, APK e problemas comuns |
-| [DOCUMENTACAO.md](DOCUMENTACAO.md) | Referência técnica: modelo de dados, regras de negócio, requisitos, backlog, estrutura do código e convenções |
-| [docs/INDICE.md](docs/INDICE.md) | Escopo do MVP, fluxos, auditorias e reconciliação do Supabase |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Como a equipe trabalha no GitHub (branches, PRs, revisão e conflitos) |
+| [docs/INDICE.md](docs/INDICE.md) | Estado atual, pendências, escopo do MVP, fluxos, auditorias e reconciliação do Supabase |
 
-A documentação entregue à disciplina, no modelo do professor, fica no Google Docs da equipe.
+A documentação de software entregue à disciplina (introdução, requisitos, casos de uso, modelo do
+banco, tecnologias, arquitetura, backlog e sprints), no modelo do professor, fica no Google Docs da
+equipe.
 
 ## Equipe
 

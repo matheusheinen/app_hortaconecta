@@ -1,8 +1,10 @@
 import * as z from 'zod';
 
 /**
- * Base dos esquemas Zod que validam as respostas jsonb das RPCs (ver
- * DOCUMENTACAO.md > Validação das respostas do servidor).
+ * Base dos esquemas Zod que validam as respostas jsonb das RPCs. Cada esquema
+ * fica em <funcionalidade>/esquemas.ts, amarrado ao tipo com esquemaDe<Tipo>(),
+ * e o api.ts passa a resposta por validarResposta. Mudou uma RPC? Atualize o
+ * tipo, o esquema e tests/esquemas-rpc.test.cjs.
  *
  * jitless: o Zod 4 tenta gerar código com `new Function` para validar mais
  * rápido, recurso que o Hermes pode não ter. O Zod detecta e recua sozinho,
