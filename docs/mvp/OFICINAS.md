@@ -1,7 +1,7 @@
 # Prioridade 4 — Propostas de oficinas
 
 > **Situação em 10/12/2026.** Recurso **fora desta versão**: a equipe decidiu em 10/12/2026 que a instituição não vai usá-lo no momento ([ESCOPO_MVP.md](ESCOPO_MVP.md)).
-> - **Requisitos e backlog ([DOCUMENTACAO.md](../../DOCUMENTACAO.md)):** RF0006 e a parte de oficinas do RF0007; B15 e B16. O B15 consta no backlog como fora do escopo desta versão.
+> - **Requisitos e backlog (documentação da disciplina):** RF0006 e a parte de oficinas do RF0007; B15 e B16. O B15 consta no backlog como fora do escopo desta versão.
 > - **App:** oculto por `src/compartilhado/escopoMvp.ts` (`recursosPosMvp.oficinas = false`): rotas e atalhos
 >   do Início não são registrados. Código e testes (`tests/oficinas.test.cjs`, `tests/regras-oficinas.test.cjs`) preservados.
 > - **Banco:** `propostas_oficinas` e as RPCs `oficinas_*` estão no remoto desde 30/09, pela

@@ -13,7 +13,7 @@ export function avisarConfiguracaoAlterada() {
 
 /**
  * Nome, cores e contatos da instituição vêm daqui, e não fixos no código
- * (DOCUMENTACAO.md > RNF0008, Parametrização e Extensibilidade).
+ * (RNF0008, Parametrização e Extensibilidade).
  */
 export function useConfiguracaoInstituicao() {
   const [configuracao, setConfiguracao] = useState<ConfiguracaoInstituicao | null>(null);

@@ -4,15 +4,15 @@ Decisão da equipe em 05/10/2026, após a comparação entre a versão de redese
 (commits locais de 27–29/09) e a versão integrada ao Supabase (`origin/main`,
 PRs #1 e #2). A primeira documentação não deixava claro o que compunha o MVP;
 este documento passa a ser a referência de escopo. Requisitos (RF/RNF), backlog
-(B01–B34) e cronograma estão no [DOCUMENTACAO.md](../../DOCUMENTACAO.md); a situação oficial
-de cada item é a registrada lá. Os relatórios em `docs/mvp/` continuam como
+(B01–B34) e cronograma estão na documentação de software entregue à disciplina; a situação
+oficial de cada item é a registrada lá. Os relatórios em `docs/mvp/` continuam como
 registro histórico de cada implementação.
 
 ## Base de integração
 
 O código de `origin/main` é a base, porque o banco remoto já segue seu contrato
 (RPCs, RLS e reconciliações de 30/09). Funcionalidades do redesenho são trazidas
-por cima, adaptadas às RPCs, na branch `integracao/mvp`. O estilo visual é o atual
+por cima, adaptadas às RPCs, na branch `integracao/mvp` (já integrada à `main`). O estilo visual é o atual
 de `origin/main`: o posicionamento pode mudar e elementos faltantes podem ser
 adicionados.
 
@@ -30,7 +30,7 @@ adicionados.
 | Diário de Transparência | Publicações com revisão, feed paginado, autoria, imagens privadas comprimidas no aparelho e declaração de autorização para imagens com menores | RF0013, RNF0003, RNF0005 | B25–B27 | [DIARIO.md](DIARIO.md) |
 | Dados da instituição | Perfil da gestão em seções (nome e logotipo, conta, institucional, WhatsApp, PIX); textos e contatos de `configuracao_instituicao` | RF0015, RNF0008 | B28, B30 | Abaixo |
 | Sugestões no Início | Tarefas que cabem na disponibilidade e nas áreas do voluntário | RF0005 | — | Abaixo |
-| Dados pessoais (LGPD) | Voluntário pede a exclusão dos seus dados no perfil | RNF0004 | B34 | [DOCUMENTACAO.md](../../DOCUMENTACAO.md#regras-de-negócio) |
+| Dados pessoais (LGPD) | Voluntário pede a exclusão dos seus dados no perfil | RNF0004 | B34 | [Pendências](../INDICE.md#pendências-conhecidas) |
 
 ## Funcionalidades trazidas do redesenho
 
@@ -96,4 +96,4 @@ de `contribuicoes`) foram resolvidas e integradas à `main`. O que continua em a
 | Apresentação da instituição | — | Não será feita no app: a instituição já tem site próprio (decisão de 09/12/2026). |
 | Proposta de oficina autoral | B15 (RF0006) | Fora desta versão (decisão de 10/12/2026). Código pronto e oculto; para reativar, ver [OFICINAS.md](OFICINAS.md). |
 
-Lista completa e atualizada em [DOCUMENTACAO.md](../../DOCUMENTACAO.md#pendências-conhecidas).
+Lista completa e atualizada em [INDICE.md](../INDICE.md#pendências-conhecidas).

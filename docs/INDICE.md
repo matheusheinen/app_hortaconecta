@@ -1,26 +1,40 @@
 # Documentação — HortaConecta
 
-Visão do projeto, requisitos (RF0001–RF0015, RNF0001–RNF0011), backlog (B01–B34),
-cronograma e convenções ficam no [DOCUMENTACAO.md](../DOCUMENTACAO.md), que é a referência
-principal. Esta pasta reúne o guia de execução, o escopo do MVP e os relatórios
-de cada etapa. Os relatórios são **registros datados**: cada um abre com um bloco
-"Situação em 05/10/2026" que diz o que mudou depois de escrito. Quando um
-relatório divergir do DOCUMENTACAO.md, vale o DOCUMENTACAO.md.
+A apresentação do projeto, o guia rápido, as permissões de acesso e as convenções estão no
+[README](../README.md). Requisitos (RF0001–RF0015, RNF0001–RNF0011), casos de uso, modelo do
+banco, backlog (B01–B34) e sprints estão na documentação de software entregue à disciplina
+(Google Docs da equipe).
 
-## Estado atual (09/12/2026)
+Esta pasta reúne o guia de instalação, o escopo do MVP e os relatórios de cada etapa. Os
+relatórios são **registros datados**: cada um abre com um bloco "Situação em …" que diz o que
+mudou depois de escrito. Quando um relatório divergir deste índice ou do README, valem eles.
+
+## Estado atual (12/12/2026)
 
 - **MVP:** voluntariado, contribuições por metas (dinheiro e materiais) e Diário.
-  Oficinas e certificados estão implementados, mas ocultos no app ([escopo](mvp/ESCOPO_MVP.md)).
-- **Código:** branch `main`, com os PRs #16 a #25 integrados, mais as lacunas fechadas em 10/12/2026; 371 testes. Situação de cada item no
-  [backlog](../DOCUMENTACAO.md#backlog-e-situação-atual) e o que falta em
-  [pendências conhecidas](../DOCUMENTACAO.md#pendências-conhecidas).
-- **Supabase:** reconciliações aplicadas (conferidas em 07/11/2026; autoria do Diário
-  em 09/11/2026); as quatro criadas em 09/12/2026 (auditoria das contribuições, exclusão de dados,
-  limpeza de convidados e policies das áreas) foram aplicadas em 10/12/2026. As duas de 10/12/2026
-  (campos de auditoria; Diário com atividade e textos para convidado) também foram aplicadas. Ordem e
-  detalhes no [README da reconciliação](../supabase/reconciliacao/README.md).
-- **Distribuição:** sem Google Play; APK pela conta de distribuição limitada
+  Propostas de oficinas (B15) e certificados estão implementados, mas fora desta versão e ocultos
+  no app ([escopo](mvp/ESCOPO_MVP.md)).
+- **Código:** branch `main`, com os PRs até o #28 integrados (lacunas fechadas em 10/12/2026);
+  371 testes. Backlog: 32 itens concluídos, 1 em andamento (B29, falta o teste do push em Android
+  real) e 1 fora desta versão (B15).
+- **Supabase:** todas as reconciliações de `supabase/reconciliacao/` estão aplicadas no projeto
+  `hnawclapixopwjyrpxpq` (as últimas, de 09 e 10/12/2026, aplicadas e conferidas em 10/12/2026).
+  Ordem e detalhes no [README da reconciliação](../supabase/reconciliacao/README.md).
+- **Distribuição:** sem Google Play (decisão de 10/12/2026, por causa do custo); APK do perfil
+  `preview` pela conta de distribuição limitada
   ([EXECUTAR_APP.md](EXECUTAR_APP.md#apk-para-distribuição-perfil-preview)).
+
+## Pendências conhecidas
+
+| Pendência | Detalhe |
+| --- | --- |
+| Homologação em Android | Login/JWT reais, Storage real (foto, comprovante, Diário), check-in por QR, push com o app fechado (B29) e concorrência entre aparelhos. |
+| Conferir no aparelho as mudanças de 09 e 10/12/2026 | Reconciliações aplicadas e conferidas (linhas 18 a 23 de [VERIFICAR_RECONCILIACOES.sql](reconciliacao/VERIFICAR_RECONCILIACOES.sql)). Falta testar a tela "Pedidos de exclusão de dados" com uma conta de teste (a anonimização altera tabelas de `auth`), o vínculo do Diário com atividade, a aba Diário do convidado, o comprovante comprimido e o "Ver mais" das listas. |
+| Distribuição do APK | Cadastrar antes as variáveis `EXPO_PUBLIC_*` no ambiente `preview` do EAS ([EXECUTAR_APP.md](EXECUTAR_APP.md#apk-para-distribuição-perfil-preview)). |
+| Cores e chamada da instituição (RNF0008) | Evolução futura, por decisão da equipe (09/12/2026): `cor_primaria` e `cor_acento` ainda não são lidas pelo app, e a frase de chamada da tela de login está fixa em `TelaLogin.tsx`. |
+
+A "apresentação da instituição", citada como "RF0016" em documentos de outubro, não será feita no
+app: a instituição já tem site próprio (`configuracao_instituicao.site`).
 
 ## Executar o app
 
@@ -35,7 +49,7 @@ relatório divergir do DOCUMENTACAO.md, vale o DOCUMENTACAO.md.
 | [Voluntariado](mvp/VOLUNTARIADO.md) | RF0001–RF0005, RF0007–RF0009 | B01–B14, B16–B18, B31, B32, B34 |
 | [Contribuições: metas em dinheiro e de materiais](mvp/CONTRIBUICOES.md) | RF0010–RF0012, RF0015, RNF0004 | B19–B24, B30, B33 |
 | [Diário de Transparência](mvp/DIARIO.md) | RF0013, RNF0003, RNF0005 | B25–B27 |
-| Nome e logotipo da instituição ([DOCUMENTACAO.md](../DOCUMENTACAO.md#configuração)) | RF0015, RNF0008 | B28 |
+| Nome e logotipo da instituição (perfil da gestão; dados em `configuracao_instituicao`) | RF0015, RNF0008 | B28 |
 | [Correções do MVP](mvp/CORRECOES_MVP.md) | RNF0007, RNF0010, RNF0011 | — |
 | [Foto do perfil (21/10/2026)](mvp/FOTO_PERFIL.md) | RF0002 | B31 |
 | [Notificações: no app e push (01/11/2026)](mvp/NOTIFICACOES.md) | RF0014 | B29 |
