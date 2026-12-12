@@ -260,8 +260,8 @@ disciplina. Os fluxos de cada funcionalidade e as mudanças no banco estão em [
 | Quem | Acesso |
 | --- | --- |
 | Qualquer pessoa | Leitura: o repositório é público, então dá para clonar, ver o código e abrir issues. |
-| Equipe (Lucas, Matheus e Roberto) | Escrita, como colaboradores: criam branches e abrem pull requests. O dono do repositório é o @matheusheinen. |
-| Professor orientador | Leitura (repositório público); pode ser convidado como colaborador com papel _Read_ ou _Triage_ para comentar em PRs e issues. |
+| Equipe (Lucas, Matheus e Roberto) | Escrita: o @matheusheinen é o dono do repositório, e o Lucas e o Roberto são colaboradores. Num repositório de conta pessoal, todo colaborador tem permissão de escrita. |
+| Professor orientador | Leitura pelo link público, sem convite: vê o código, os pull requests e as issues, e pode comentar e abrir issues com a própria conta do GitHub. |
 
 A `main` é protegida no GitHub: toda mudança entra por pull request, com uma aprovação e o CI
 verde, e não aceita push forçado. Localmente, o hook `scripts/git-hooks/pre-push` (ativado pelo
