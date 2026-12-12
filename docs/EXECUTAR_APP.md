@@ -1,5 +1,8 @@
 # Executar o HortaConecta no Windows
 
+> Guia de instalação resumido, para Windows, macOS e Linux: [INSTALACAO.md](INSTALACAO.md). Este
+> arquivo traz os detalhes de execução no Windows, túneis, development build e APK.
+
 O projeto usa [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) e Node.js 22.13 ou superior.
 
 ## Primeira execução
@@ -8,7 +11,7 @@ Abra o PowerShell na pasta do repositório clonado (o caminho varia em cada máq
 
 ```powershell
 Set-Location -LiteralPath '<pasta do projeto>\app_hortaconecta'
-git switch integracao/mvp      # branch de trabalho em 05/10/2026; ver DOCUMENTACAO.md
+git switch main
 npm.cmd ci
 Copy-Item .env.example .env
 ```

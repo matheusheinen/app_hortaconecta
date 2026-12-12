@@ -1,34 +1,203 @@
-# Horta Conecta
+<p align="center">
+  <img src="assets/icon.png" alt="Ícone do Horta Conecta" width="96" />
+</p>
 
-Aplicativo mobile de voluntariado, apadrinhamento e transparência para a Horta
-Comunitária Guaporé (Guaporé/RS). Projeto de extensão da UNIVATES, Engenharia
-de Software, 2026/2.
+<h1 align="center">Horta Conecta</h1>
 
-React Native + Expo SDK 58, TypeScript e Supabase.
+<p align="center">
+  Voluntariado, apadrinhamento e transparência para a Horta Comunitária Guaporé (Guaporé/RS).
+</p>
 
-## Começando
+<p align="center">
+  <a href="https://github.com/matheusheinen/app_hortaconecta/actions/workflows/ci.yml"><img src="https://github.com/matheusheinen/app_hortaconecta/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo" alt="Expo SDK 58" />
+  <img src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react" alt="React Native 0.88" />
+  <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6.0" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/testes-371-brightgreen" alt="371 testes" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT" /></a>
+</p>
 
-```sh
-npm ci
-cp .env.example .env   # preencher com a URL e a chave pública do Supabase
-npm start
+---
+
+O Horta Conecta é um aplicativo Android, feito com React Native e Expo, para o **Centro Ocupacional
+Bruno José Campos – Horta Comunitária**. A instituição atende cerca de 100 crianças e adolescentes em
+Guaporé/RS e depende de voluntários e doações da comunidade. O app trata três problemas que ela
+enfrenta:
+
+| Problema | O que o app oferece |
+| --- | --- |
+| Falta de um canal para reunir e organizar voluntários | **Banco de talentos**: o voluntário cadastra habilidades e horários, se candidata a tarefas e tem a presença confirmada por QR Code, com histórico de horas. |
+| Dificuldade de comunicar necessidades e receber doações | **Mural de apadrinhamento**: metas em dinheiro (PIX estático, copia e cola) ou em materiais, com comprovante opcional, conferência pela gestão e progresso atualizado sozinho. |
+| Pouca visibilidade do trabalho realizado | **Diário de transparência**: fotos e relatos das atividades, com proteção de imagens de crianças e adolescentes. |
+
+Projeto de extensão da disciplina **Laboratório de Programação para Dispositivos Móveis** (UNIVATES,
+Engenharia de Software, 2026/2), orientado pelo prof. Juliano Dertzbacher.
+
+## Sumário
+
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Arquitetura](#arquitetura)
+- [Guia de instalação](#guia-de-instalação)
+- [Testes e qualidade](#testes-e-qualidade)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Documentação](#documentação)
+- [Equipe](#equipe)
+- [Licença](#licença)
+
+## Funcionalidades
+
+**Voluntário**
+
+- Cadastro em etapas: começa com nome, e-mail e senha; CPF, endereço (com busca pelo CEP),
+  habilidades e disponibilidade só são pedidos para se candidatar.
+- Lista de tarefas, sugestões que combinam com o perfil, candidatura e "Minhas candidaturas".
+- Check-in por QR Code, histórico de participação com total de horas e mensagem de impacto.
+- Contribuição em metas abertas: copia a chave PIX, informa o valor, anexa o comprovante e acompanha
+  a conferência em "Minhas contribuições".
+- Diário de transparência, notificações (no app e push), contato por WhatsApp e compartilhamento.
+- Foto de perfil e pedido de exclusão dos próprios dados (LGPD).
+
+**Gestão da ONG**
+
+- Publicação, edição, encerramento e arquivamento de tarefas; triagem de candidatos.
+- QR Code temporário para confirmar a presença.
+- Metas em dinheiro e em materiais; fila única de conferência das contribuições; registro de
+  doações recebidas em mãos.
+- Publicações no Diário, com vínculo opcional a uma atividade.
+- Dados da instituição (nome, logotipo, dados cadastrais, PIX e WhatsApp) e conclusão dos pedidos
+  de exclusão de dados, que anonimiza a conta.
+- Modo gestor: alterna para a visão de voluntário com as permissões reais desse papel.
+
+**Convidado** (sem cadastro, somente leitura): vê tarefas, metas e os textos do Diário, sem imagens.
+
+Propostas de oficinas autorais (B15) e certificados estão implementados, mas **ficam fora desta
+versão** e ocultos no app ([escopo do MVP](docs/mvp/ESCOPO_MVP.md)).
+
+## Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| App | React Native 0.88, Expo SDK 58, TypeScript 6.0, React 19.3, React Navigation 7, Zod 4.6 |
+| Recursos do aparelho | `expo-camera` (QR Code), `expo-image-picker` e `expo-image-manipulator` (imagens comprimidas no aparelho), `expo-notifications`, `expo-clipboard` |
+| Backend (BaaS) | Supabase: Auth (e-mail, código de recuperação e sessão anônima), PostgreSQL com Row Level Security, RPCs e triggers, Storage privado, Realtime e Edge Functions |
+| Integrações | Expo Push + Firebase Cloud Messaging, WhatsApp (deep link), ViaCEP, PIX estático (sem API bancária) |
+| Qualidade | ESLint, Prettier, `node --test` com PGlite (PostgreSQL em memória), GitHub Actions |
+| Build | Expo Go para desenvolvimento, EAS Build para o APK |
+
+## Arquitetura
+
+O app conversa direto com o Supabase. Não há servidor próprio: as regras que precisam de garantia
+ficam no banco (RLS, RPCs e triggers), e o app usa só a chave pública do projeto.
+
+```mermaid
+flowchart LR
+  subgraph Aparelho["Celular Android"]
+    App["Horta Conecta<br/>(React Native + Expo)"]
+  end
+  subgraph Supabase
+    Auth["Auth<br/>(JWT)"]
+    DB[("PostgreSQL<br/>RLS, RPCs, triggers")]
+    Storage["Storage<br/>buckets privados"]
+    RT["Realtime"]
+    EF["Edge Functions<br/>(push)"]
+  end
+  App -- HTTPS + JWT --> Auth
+  App -- PostgREST / RPC --> DB
+  App -- upload / URL assinada --> Storage
+  RT -- WebSocket --> App
+  DB -- fila de notificações --> EF
+  EF --> Push["Expo Push / FCM"] --> App
+  App -. deep link .-> WA["WhatsApp"]
+  App -. HTTPS .-> CEP["ViaCEP"]
 ```
 
-Guia completo para Windows, Expo Go, LAN e túnel: [docs/EXECUTAR_APP.md](docs/EXECUTAR_APP.md).
+Detalhes do modelo de dados, das regras de negócio e dos padrões adotados estão em
+[DOCUMENTACAO.md](DOCUMENTACAO.md).
 
-## Scripts
+## Guia de instalação
+
+O passo a passo completo, para Windows, macOS e Linux, está em
+**[docs/INSTALACAO.md](docs/INSTALACAO.md)**. Resumo:
+
+**Pré-requisitos:** Git, Node.js 22.13 ou superior (o CI usa o Node 24) e um celular Android com o
+app **Expo Go** compatível com o SDK 58 (ou um emulador Android).
+
+```sh
+git clone https://github.com/matheusheinen/app_hortaconecta.git
+cd app_hortaconecta
+npm ci
+cp .env.example .env      # no Windows: Copy-Item .env.example .env
+```
+
+Preencha o `.env` com a URL e a chave **publicável** do Supabase. Esses valores não ficam no
+repositório: a equipe os envia junto com a entrega (ou por pedido a um dos integrantes). Depois:
+
+```sh
+npm run start:lan         # celular e computador no mesmo Wi-Fi
+```
+
+Leia o QR Code com o Expo Go. Se a rede bloquear a conexão, use `npm run start:cloudflare` (Windows)
+ou `npm run start:tunnel`. Para só instalar o app, sem rodar o código, use o APK distribuído pela
+equipe ([como instalar](docs/INSTALACAO.md#opção-b-instalar-o-apk)).
+
+## Testes e qualidade
 
 | Comando | O que faz |
 | --- | --- |
-| `npm start` | Inicia o Expo |
+| `npm start` | Inicia o Expo (há também `start:lan`, `start:local`, `start:cloudflare` e `start:tunnel`) |
 | `npm run typecheck` | Verifica os tipos (`tsc --noEmit`) |
 | `npm run lint` | ESLint (`eslint-config-expo` + Prettier) |
-| `npm run format` | Formata o código com Prettier |
-| `npm test` | Testes de regras e do banco (`node --test` + PGlite) |
+| `npm run format` | Formata o código com o Prettier |
+| `npm test` | 371 testes das regras e do banco (`node --test` + PGlite), cerca de 40 s |
+
+Os testes de banco sobem um PostgreSQL em memória (PGlite) com o catálogo do Supabase e executam as
+RPCs, as políticas de RLS e os triggers de verdade; não precisam de internet nem de `.env`. O
+[CI](.github/workflows/ci.yml) roda formatação, lint, tipos e testes em todo pull request e em todo
+push na `main`.
+
+## Estrutura do repositório
+
+```text
+app_hortaconecta/
+├── src/
+│   ├── app/                 App, abas principais e abas do convidado
+│   ├── funcionalidades/     uma pasta por funcionalidade (voluntariado, metas, diario, perfil...)
+│   │                        cada uma com api.ts, regras.ts, tipos.ts, telas/ e componentes/
+│   ├── compartilhado/       componentes, hooks, utilitários e tema usados por várias telas
+│   └── servicos/            cliente do Supabase e tipos gerados do banco
+├── supabase/
+│   ├── reconciliacao/       mudanças aplicadas no banco remoto, em ordem
+│   ├── migrations/          histórico local (não reaplicar no remoto)
+│   └── functions/           Edge Functions do push
+├── tests/                   testes (node --test + PGlite)
+├── docs/                    guias, escopo do MVP, auditorias e reconciliação
+└── assets/                  ícones e splash
+```
 
 ## Documentação
 
-- [DOCUMENTACAO.md](DOCUMENTACAO.md): visão, modelo de dados, regras de negócio,
-  requisitos, backlog, **estrutura do código** e convenções. É a referência principal.
-- [docs/INDICE.md](docs/INDICE.md): escopo do MVP, fluxos, auditorias e reconciliação do Supabase.
-- [CONTRIBUTING.md](CONTRIBUTING.md): como trabalhar em equipe no GitHub (branches, PRs, conflitos).
+| Documento | Conteúdo |
+| --- | --- |
+| [docs/INSTALACAO.md](docs/INSTALACAO.md) | Guia de instalação e execução |
+| [docs/EXECUTAR_APP.md](docs/EXECUTAR_APP.md) | Detalhes de execução no Windows, túneis, development build, APK e problemas comuns |
+| [DOCUMENTACAO.md](DOCUMENTACAO.md) | Referência técnica: modelo de dados, regras de negócio, requisitos, backlog, estrutura do código e convenções |
+| [docs/INDICE.md](docs/INDICE.md) | Escopo do MVP, fluxos, auditorias e reconciliação do Supabase |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Como a equipe trabalha no GitHub (branches, PRs, revisão e conflitos) |
+
+A documentação entregue à disciplina, no modelo do professor, fica no Google Docs da equipe.
+
+## Equipe
+
+| Integrante | Função | GitHub |
+| --- | --- | --- |
+| Lucas Mezzomo | Analista e desenvolvedor | [@mezzomolucas](https://github.com/mezzomolucas) |
+| Matheus Augusto Heinen | Desenvolvedor e documentador | [@matheusheinen](https://github.com/matheusheinen) |
+| Roberto Estevão Henz Junior | Desenvolvedor e testador | [@roberto-ehenz-univates](https://github.com/roberto-ehenz-univates) |
+
+Instituição parceira: Centro Ocupacional Bruno José Campos – Horta Comunitária, Guaporé/RS.
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).

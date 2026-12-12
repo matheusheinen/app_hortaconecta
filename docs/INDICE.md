@@ -24,7 +24,8 @@ relatório divergir do DOCUMENTACAO.md, vale o DOCUMENTACAO.md.
 
 ## Executar o app
 
-- [Instalação, `.env`, Expo Go, LAN, túnel Cloudflare e problemas comuns](EXECUTAR_APP.md)
+- [Guia de instalação (Windows, macOS e Linux; código-fonte ou APK)](INSTALACAO.md)
+- [Detalhes no Windows: `.env`, Expo Go, LAN, túnel Cloudflare e problemas comuns](EXECUTAR_APP.md)
 
 ## Escopo e fluxos do MVP
 
