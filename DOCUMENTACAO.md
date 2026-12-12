@@ -16,7 +16,7 @@ O app resolve três problemas da instituição: captação de voluntários (banc
 - **Lacunas fechadas em 10/12/2026:** a comparação com os requisitos do documento da disciplina apontou cinco itens, todos implementados: compressão do comprovante no aparelho (RNF0005), paginação das listas de atividades, metas, contribuições e fila de conferência (RNF0005), campos de auditoria nas tabelas que não os tinham (RNF0007), vínculo opcional da publicação do Diário com uma atividade (RF0013) e leitura dos textos do Diário pelo convidado, sem imagens (UC02).
 - **Verificação local (10/12/2026):** `npm run typecheck`, `npm run lint` e `npm test` sem erros nem avisos (371 testes).
 - **Próximo passo:** Sprint final — homologar em Android, testar com a ONG e distribuir o APK. **Não haverá publicação na Google Play** (decisão de 10/12/2026, por causa do custo): o APK do perfil `preview` será distribuído por um colega da equipe pela conta gratuita de distribuição limitada do Android Developer Console ([docs/EXECUTAR_APP.md](docs/EXECUTAR_APP.md#apk-para-distribuição-perfil-preview)). Pendências conhecidas em [Pendências conhecidas](#pendências-conhecidas).
-- **Documentação:** índice em [docs/INDICE.md](docs/INDICE.md). Os relatórios de `docs/` são registros datados; quando um relatório divergir deste arquivo, este arquivo prevalece. A documentação entregue à disciplina fica no Google Docs da equipe.
+- **Documentação:** guia de instalação em [docs/INSTALACAO.md](docs/INSTALACAO.md); índice em [docs/INDICE.md](docs/INDICE.md). Os relatórios de `docs/` são registros datados; quando um relatório divergir deste arquivo, este arquivo prevalece. A documentação entregue à disciplina fica no Google Docs da equipe.
 
 ### Foto do perfil — implantação em 21/10/2026
 

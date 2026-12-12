@@ -16,7 +16,19 @@ cd app_hortaconecta
 npm install
 ```
 
-O `npm install` também ativa o hook `scripts/git-hooks/pre-push`, que recusa `git push` direto no `main`. Quem já tinha o projeto clonado precisa rodar `npm install` uma vez para ativá-lo.
+O `npm install` também ativa o hook `scripts/git-hooks/pre-push`, que recusa `git push` direto no `main`. Quem já tinha o projeto clonado precisa rodar `npm install` uma vez para ativá-lo. Para configurar o `.env` e abrir o app no celular, siga o [guia de instalação](docs/INSTALACAO.md).
+
+## Permissões de acesso
+
+| Quem | Acesso |
+| --- | --- |
+| Qualquer pessoa | Leitura: o repositório é público, então dá para clonar, ver o código e abrir issues. |
+| Equipe (Lucas, Matheus e Roberto) | Escrita, como colaboradores: criam branches e abrem PRs. O dono do repositório é o @matheusheinen. |
+| Professor orientador | Leitura (repositório público). Pode ser convidado como colaborador com papel _Read_ ou _Triage_ para comentar em PRs e issues. |
+
+A `main` é protegida também no GitHub (Settings → Branches), não só pelo hook local: exige pull request com uma aprovação e o CI verde antes do merge, e bloqueia push forçado e exclusão da branch. O arquivo [.github/CODEOWNERS](.github/CODEOWNERS) sugere os revisores de cada PR.
+
+Os segredos (`.env`, chaves do Supabase e do Firebase com permissão de serviço) não ficam no repositório. A chave publicável do Supabase é passada à parte; ver [Segredos e dados pessoais](#segredos-e-dados-pessoais).
 
 ## O dia a dia
 
