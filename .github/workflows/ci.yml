@@ -1,5 +1,5 @@
 # Roda as mesmas verificações que a equipe roda antes de commitar
-# (README > Como contribuir) em todo PR e em todo push no main.
+# (README > Guia de instalação, passo 6) em todo PR e em todo push no main.
 name: CI
 
 on:

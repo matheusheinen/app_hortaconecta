@@ -38,7 +38,7 @@ app: a instituição já tem site próprio (`configuracao_instituicao.site`).
 
 ## Executar o app
 
-- [Guia de instalação (Windows, macOS e Linux; código-fonte ou APK)](INSTALACAO.md)
+- [Guia de instalação (Windows, macOS e Linux; código-fonte ou APK)](../README.md#guia-de-instalação)
 - [Detalhes no Windows: `.env`, Expo Go, LAN, túnel Cloudflare e problemas comuns](EXECUTAR_APP.md)
 
 ## Escopo e fluxos do MVP
