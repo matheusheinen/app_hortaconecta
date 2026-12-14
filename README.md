@@ -161,12 +161,14 @@ Os mesmos passos rodam no GitHub Actions em todo pull request.
 
 ### Opção B: instalar o APK
 
-A equipe gera o APK pelo EAS Build (perfil `preview`) e o distribui pela conta de distribuição
-limitada do Android Developer Console. O app não está na Google Play (decisão de 10/12/2026, por
-causa do custo da conta).
+O APK é gerado pelo EAS Build (perfil `preview`) e publicado na página de
+[Releases](https://github.com/matheusheinen/app_hortaconecta/releases) do repositório. O app não está
+na Google Play.
 
-1. Peça à equipe o convite de instalação e abra o link no celular Android (Android 8.0 ou superior).
-2. Se o Android pedir, permita a instalação de apps dessa origem.
+1. No celular Android (Android 8.0 ou superior), abra a
+   [release mais recente](https://github.com/matheusheinen/app_hortaconecta/releases/latest) e baixe o
+   arquivo `.apk`.
+2. Abra o arquivo baixado. Se o Android pedir, permita a instalação de apps dessa origem.
 3. Abra o **Horta Conecta** e entre como convidado, crie uma conta ou use a conta de demonstração.
 
 O APK já vem com a URL e a chave publicável embutidas; não há `.env` a configurar. Como a equipe gera
